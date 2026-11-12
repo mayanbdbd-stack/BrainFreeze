@@ -70,6 +70,9 @@
                                      HorizontalAlignment="Right"
                                      Click="ForgotPasswordLink_Click"/>
 
+                    <!-- Shown when the username or password is wrong -->
+                    <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorTextStyle}"/>
+
                     <!-- Login button -->
                     <Button x:Name="LoginButton"
                             Style="{StaticResource FrostButtonStyle}"

@@ -1,4 +1,5 @@
 ﻿using BadIceCream.Pages;
+using DBProject;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -40,6 +41,8 @@ namespace BadIceCream
         /// <param name="e">Details about the launch request and process.</param>
         protected override void OnLaunched(LaunchActivatedEventArgs e)
         {
+            DataBase.CreateTables(); //יוצרים את הטבלאות של מסד הנתונים, אם עוד אין
+
             Frame rootFrame = Window.Current.Content as Frame;
 
             // Do not repeat app initialization when the Window already has content,

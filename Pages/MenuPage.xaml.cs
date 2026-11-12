@@ -1,3 +1,4 @@
+using BadIceCream.Classes;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -12,7 +13,10 @@ namespace BadIceCream.Pages
 
         private void PlayButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(GamePage)); //מעבר למשחק
+            if (GameManager.User == null)
+                Frame.Navigate(typeof(Login));       //צריך להתחבר לפני שמשחקים
+            else
+                Frame.Navigate(typeof(StageSelect)); //מעבר לבחירת השלב
         }
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)

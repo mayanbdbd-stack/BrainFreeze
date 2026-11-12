@@ -273,6 +273,9 @@
     <Compile Include="Pages\Register.xaml.cs">
       <DependentUpon>Register.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\StageSelect.xaml.cs">
+      <DependentUpon>StageSelect.xaml</DependentUpon>
+    </Compile>
     <Page Include="Pages\ForgotPassword.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -286,6 +289,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\Register.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\StageSelect.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -320,6 +327,10 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="DBProject\DBProject.csproj">
+      <Project>{3CA942E9-FC14-4B2A-83FF-978715113F41}</Project>
+      <Name>DBProject</Name>
+    </ProjectReference>
     <ProjectReference Include="GameEngine\GameEngine.csproj">
       <Project>{FC43FECF-C7E7-40C8-826D-98B8462011AB}</Project>
       <Name>GameEngine</Name>

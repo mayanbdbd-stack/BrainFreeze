@@ -1,0 +1,133 @@
+<Page
+    x:Class="BadIceCream.Pages.StageSelect"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:BadIceCream.Pages"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{StaticResource BackgroundImage}">
+
+    <Grid>
+        <!-- Back button (top left corner) -->
+        <Button x:Name="BackButton"
+                Style="{StaticResource FrostButtonStyle}"
+                Width="64" Height="64"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="24"
+                Click="BackButton_Click">
+            <Button.Tag>
+                <Image Source="ms-appx:///Assets/Buttons/HomeCracked.png"/>
+            </Button.Tag>
+            <Image Source="ms-appx:///Assets/Buttons/Home.png"/>
+        </Button>
+
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+
+            <TextBlock Text="Choose a Stage"
+                       Style="{StaticResource TitleTextStyle}"
+                       Margin="0,0,0,24"/>
+
+            <Border Style="{StaticResource PanelStyle}">
+
+                <!-- The 12 stages: a row for each world, 3 stages in a row.
+                     Tag = the stage's place in Stages.Maps (0 to 11). Locked stages are faded and can't be clicked.
+                     The green candy button is for now, until there is frost art for the stage buttons. -->
+                <Grid x:Name="StageGrid" RowSpacing="12" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- World 1 -->
+                    <Button Grid.Row="0" Grid.Column="0" Tag="0" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="1-1" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="1" Tag="1" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="1-2" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Row="0" Grid.Column="2" Tag="2" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="1-3" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+
+                    <!-- World 2 -->
+                    <Button Grid.Row="1" Grid.Column="0" Tag="3" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="2-1" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Row="1" Grid.Column="1" Tag="4" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="2-2" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Row="1" Grid.Column="2" Tag="5" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="2-3" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+
+                    <!-- World 3 -->
+                    <Button Grid.Row="2" Grid.Column="0" Tag="6" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="3-1" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Row="2" Grid.Column="1" Tag="7" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="3-2" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Row="2" Grid.Column="2" Tag="8" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="3-3" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+
+                    <!-- World 4 -->
+                    <Button Grid.Row="3" Grid.Column="0" Tag="9" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="4-1" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Row="3" Grid.Column="1" Tag="10" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="4-2" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Row="3" Grid.Column="2" Tag="11" Style="{StaticResource ImageButtonStyle}" Click="StageButton_Click">
+                        <Grid Width="120" Height="58">
+                            <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
+                            <TextBlock Text="4-3" Style="{StaticResource ButtonTextStyle}"/>
+                        </Grid>
+                    </Button>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Page>

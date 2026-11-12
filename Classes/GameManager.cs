@@ -1,3 +1,4 @@
+using DBProject.Models;
 using GameEngine.GameServices;
 using System;
 using Windows.UI.Xaml;
@@ -10,6 +11,8 @@ namespace BadIceCream.Classes
     public class GameManager : Manager
     {
         DispatcherTimer clock;            //שעון השלב: מתקתק פעם בשנייה
+
+        public static User User { get; set; } //השחקן שמחובר עכשיו (null אם אף אחד לא התחבר)
 
         public int TimeLeft { get; set; } //כמה שניות נשארו לשלב
         public int Score { get; set; }    //הניקוד בשלב

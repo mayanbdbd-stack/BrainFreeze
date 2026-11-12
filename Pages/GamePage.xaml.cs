@@ -1,4 +1,6 @@
 using BadIceCream.Classes;
+using DBProject;
+using DBProject.Models;
 using GameEngine.GameServices;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -9,7 +11,7 @@ namespace BadIceCream.Pages
     public sealed partial class GamePage : Page
     {
         GameManager manager; //מנהל המשחק של השלב
-        int stage = 0;       //מספר השלב ברשימה Stages.Maps (מ-0 עד 11). בהמשך: השלב השמור של השחקן
+        int stage;           //מספר השלב ברשימה Stages.Maps (מ-0 עד 11)
 
         public GamePage()
         {
@@ -18,6 +20,8 @@ namespace BadIceCream.Pages
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
+            stage = (int)e.Parameter; //השלב שהשחקן בחר בדף בחירת השלב
+
             //הדף נרשם לאירועים של המנוע כדי להציג את הניקוד, הזמן, החיים וסוף השלב
             Manager.GameEvent.OnScoreRefresh += ShowScore;
             Manager.GameEvent.OnUpdateTime += ShowTime;
@@ -29,9 +33,10 @@ namespace BadIceCream.Pages
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
-            //יוצאים מהדף: עוצרים את הטיימרים ואת המקלדת, ומבטלים את כל ההרשמות לאירועים
-            manager.GameOver();
+            //יוצאים מהדף: מבטלים את כל ההרשמות לאירועים, ועוצרים את הטיימרים ואת המקלדת.
+            //קודם מבטלים, כדי שיציאה באמצע שלב לא תפעיל את ShowEndPanel ולא תשמור תוצאה של שלב שלא נגמר
             Manager.GameEvent.ResetAllActions();
+            manager.GameOver();
         }
 
         //מתחילה את השלב הנוכחי מההתחלה
@@ -90,6 +95,8 @@ namespace BadIceCream.Pages
         //סוף השלב: מציגה אם ניצחת או הפסדת (המנוע מפעיל אותה דרך האירוע OnGameOver)
         private void ShowEndPanel()
         {
+            SaveResult();
+
             bool lastStage = stage == Stages.Maps.Length - 1;
 
             if (manager.Won && lastStage)
@@ -110,6 +117,21 @@ namespace BadIceCream.Pages
                 NextButton.Visibility = Visibility.Collapsed;
 
             EndPanel.Visibility = Visibility.Visible;
+        }
+
+        //שומרת במסד הנתונים את התוצאה של השלב שנגמר: מטבעות, השיא בשלב, והשלב הבא נפתח אחרי ניצחון
+        private void SaveResult()
+        {
+            GameData gameData = GameManager.User.GameData;
+
+            gameData.Money += manager.Score / 10; //מטבע על כל 10 נקודות
+
+            //ניצחון בשלב האחרון שפתוח לשחקן פותח את השלב הבא (אם יש עוד שלב)
+            if (manager.Won && stage + 1 == gameData.MaxLevel && gameData.MaxLevel < Stages.Maps.Length)
+                gameData.MaxLevel++;
+
+            DataBase.SaveGameData(gameData);
+            DataBase.SaveBestScore(GameManager.User.UserId, stage + 1, manager.Score); //במסד הנתונים השלבים מ-1 עד 12
         }
 
         private void RetryButton_Click(object sender, RoutedEventArgs e)

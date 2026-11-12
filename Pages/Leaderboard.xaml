@@ -31,7 +31,7 @@
 
             <Border Style="{StaticResource PanelStyle}" Width="460">
 
-                <!-- Table: rank, player, score (later the rows will come from the database) -->
+                <!-- Table: rank, player, total score. The code fills the rows from the database; an empty place keeps the dashes -->
                 <Grid RowSpacing="14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="60"/>   <!-- rank -->
@@ -54,28 +54,28 @@
 
                     <!-- Row 1 -->
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="1" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="1" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Name1" Grid.Row="1" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Score1" Grid.Row="1" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
 
                     <!-- Row 2 -->
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="2" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="2" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Name2" Grid.Row="2" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Score2" Grid.Row="2" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
 
                     <!-- Row 3 -->
                     <TextBlock Grid.Row="3" Grid.Column="0" Text="3" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="3" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Name3" Grid.Row="3" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Score3" Grid.Row="3" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
 
                     <!-- Row 4 -->
                     <TextBlock Grid.Row="4" Grid.Column="0" Text="4" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="4" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="4" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Name4" Grid.Row="4" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Score4" Grid.Row="4" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
 
                     <!-- Row 5 -->
                     <TextBlock Grid.Row="5" Grid.Column="0" Text="5" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="5" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock Grid.Row="5" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Name5" Grid.Row="5" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Score5" Grid.Row="5" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
                 </Grid>
             </Border>
         </StackPanel>

@@ -1,3 +1,6 @@
+using BadIceCream.Classes;
+using DBProject;
+using DBProject.Models;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -20,9 +23,17 @@ namespace BadIceCream.Pages
             Frame.Navigate(typeof(Register)); //מעבר לדף ההרשמה
         }
 
+        //התחברות: בודקת את שם המשתמש והסיסמה במסד הנתונים
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            //בהמשך: בדיקת שם המשתמש והסיסמה מול מסד הנתונים
+            User user = DataBase.Login(UsernameInput.Text, PasswordInput.Password);
+            if (user == null)
+            {
+                ErrorText.Text = "Wrong username or password.";
+                return;
+            }
+
+            GameManager.User = user;          //מעכשיו המשחק יודע מי השחקן
             Frame.Navigate(typeof(MenuPage)); //מעבר לתפריט
         }
 

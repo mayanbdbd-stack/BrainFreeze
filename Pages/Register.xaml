@@ -50,6 +50,12 @@
                              Header="Username"
                              PlaceholderText="Choose a username"/>
 
+                    <!-- Email (checked when the password is forgotten) -->
+                    <TextBox x:Name="MailInput"
+                             Header="Email"
+                             PlaceholderText="Enter your email"
+                             Margin="0,12,0,0"/>
+
                     <PasswordBox x:Name="PasswordInput"
                                  Header="Password"
                                  PlaceholderText="Choose a password"
@@ -60,12 +66,16 @@
                                  PlaceholderText="Type the password again"
                                  Margin="0,12,0,0"/>
 
-                    <!-- Register button (later: save the new user in the database) -->
+                    <!-- What's wrong, if the user can't be registered -->
+                    <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorTextStyle}"/>
+
+                    <!-- Register button: saves the new user in the database -->
                     <Button x:Name="RegisterButton"
                             Style="{StaticResource FrostButtonStyle}"
                             Width="200" Height="80"
                             HorizontalAlignment="Center"
-                            Margin="0,20,0,0">
+                            Margin="0,20,0,0"
+                            Click="RegisterButton_Click">
                         <Button.Tag>
                             <Image Source="ms-appx:///Assets/Buttons/RegisterButtonCracked.png"/>
                         </Button.Tag>
