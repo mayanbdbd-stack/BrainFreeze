@@ -1,8 +1,8 @@
 <Application
-    x:Class="BadIceCream.App"
+    x:Class="BrainFreeze.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:BadIceCream"
+    xmlns:local="using:BrainFreeze"
     RequestedTheme="Light">
 
     <Application.Resources>

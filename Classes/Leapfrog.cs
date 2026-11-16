@@ -1,7 +1,7 @@
 using GameEngine.GameObjects;
 using GameEngine.GameServices;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //צפרדע: רודפת כמו הרודף, אבל יכולה לקפוץ מעל קוביית קרח אחת או משבצת מים אחת
     //(אם המשבצת שאחריהן פנויה). אחרי קפיצה היא נחה שנייה. יורשת ממפלצת

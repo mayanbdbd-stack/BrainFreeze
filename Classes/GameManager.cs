@@ -4,7 +4,7 @@ using System;
 using Windows.UI.Xaml;
 using static GameEngine.GameServices.Constants;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //מנהל המשחק. יורש מ-Manager של המנוע (הטיימר, המקלדת ומצב המשחק)
     //ומוסיף את השעון של השלב, את הניקוד ואת סוף השלב

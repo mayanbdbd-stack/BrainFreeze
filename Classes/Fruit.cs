@@ -4,7 +4,7 @@ using System;
 using Windows.UI.Xaml.Controls;
 using static GameEngine.GameServices.Constants;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //פרי שהשחקן אוסף. יורש מ-GameMovingObject של המנוע, כי ענבים יכולים לברוח מהשחקן
     public class Fruit : GameMovingObject

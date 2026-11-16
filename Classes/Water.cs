@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //מים: אי אפשר ללכת עליהם, אבל רווח מול המים בונה עליהם גשר קרח. יורשים מ-GameObject של המנוע (עצם שלא זז)
     public class Water : GameObject

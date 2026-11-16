@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //שלולית: משבצת חלקלקה. השחקן (והפינגווין) מחליקים עליה עד שהם מגיעים למשבצת רגילה. יורשת מ-GameObject של המנוע (עצם שלא זז)
     public class Puddle : GameObject

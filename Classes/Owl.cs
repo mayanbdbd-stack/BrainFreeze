@@ -1,7 +1,7 @@
 using GameEngine.GameServices;
 using static GameEngine.GameServices.Constants;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //ינשוף שלג: לא זז אף פעם, ורואה את כל השורה ואת כל העמודה שלו (קיר או קרח מסתירים אותו).
     //שחקן שנשאר מול העיניים שלו שנייה אחת - נתפס. יורש ממפלצת, ולכן אפשר להקפיא אותו כמו כל מפלצת

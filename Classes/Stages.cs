@@ -1,4 +1,4 @@
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //המפות של 12 השלבים: 4 עולמות (Constants.LimitLevels של המנוע) של 3 שלבים.
     //כל מפה היא 12 שורות של 18 אותיות, ולכל משבצת יש אות:

@@ -1,9 +1,9 @@
-using BadIceCream.Classes;
+using BrainFreeze.Classes;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
 
-namespace BadIceCream.Pages
+namespace BrainFreeze.Pages
 {
     //בחירת שלב: השחקן בוחר אחד מהשלבים שכבר פתוחים לו
     public sealed partial class StageSelect : Page

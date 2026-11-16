@@ -1,4 +1,4 @@
-using BadIceCream.Classes;
+using BrainFreeze.Classes;
 using DBProject;
 using DBProject.Models;
 using GameEngine.GameServices;
@@ -6,7 +6,7 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
 
-namespace BadIceCream.Pages
+namespace BrainFreeze.Pages
 {
     public sealed partial class GamePage : Page
     {

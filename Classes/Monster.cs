@@ -6,7 +6,7 @@ using Windows.Foundation;
 using Windows.UI.Xaml.Controls;
 using static GameEngine.GameServices.Constants;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //מפלצת. יורשת מ-GameMovingObject של המנוע. יש 3 סוגים:
     //Runner - רץ מהר לכיוונים אקראיים

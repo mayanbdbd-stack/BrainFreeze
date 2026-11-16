@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using System.Collections.Generic;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //שודד: דביבון שגונב פירות. הולך אל הפרי הקרוב ביותר (לא פרי שבתוך קרח) ושם אותו בשק, עד 3 פירות.
     //אי אפשר לסיים את הגל כשפירות בשק. מקפיאים אותו - והפירות חוזרים למקום שלהם. יורש ממפלצת

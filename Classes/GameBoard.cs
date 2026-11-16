@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Windows.UI.Xaml.Controls;
 using static GameEngine.GameServices.Constants;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //לוח המשחק: 18 על 12 משבצות. יורש מ-Scene של המנוע (שומר את כל העצמים של המשחק ומזיז אותם)
     public class GameBoard : Scene

@@ -3,7 +3,7 @@ using System;
 using Windows.UI.Xaml.Media;
 using static GameEngine.GameServices.Constants;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //היטי: המפלצת הגדולה של השלב האחרון. רודף אחרי השחקן, וכל 5 שניות פונה אליו ולוחץ "רווח" בדיוק כמו השחקן
     //(שובר קרח שמולו, או בונה קו קרח שנעצר לפני השחקן). מקפיאים אותו 3 פעמים - ומנצחים. יורש ממפלצת

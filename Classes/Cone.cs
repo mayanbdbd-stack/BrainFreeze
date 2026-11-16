@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //גביע גלידה שצריך להגן עליו (בשלב "Protect"): המפלצות רודפות אחריו, ומפלצת שנוגעת בו - הפסד.
     //יורש מ-GameObject של המנוע (עצם שלא זז)

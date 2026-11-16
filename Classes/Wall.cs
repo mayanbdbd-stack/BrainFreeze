@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //קיר אבן - אי אפשר לשבור אותו ואי אפשר לעבור דרכו. יורש מ-GameObject של המנוע (עצם שלא זז)
     public class Wall : GameObject

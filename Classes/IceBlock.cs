@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //קוביית קרח - השחקן בונה ושובר אותה עם רווח, ומפלצות לא עוברות דרכה. יורשת מ-GameObject של המנוע (עצם שלא זז)
     public class IceBlock : GameObject

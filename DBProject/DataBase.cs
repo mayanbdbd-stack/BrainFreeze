@@ -7,11 +7,11 @@ using Windows.Storage;
 namespace DBProject
 {
     //כל הפעולות על מסד הנתונים של המשחק (SQLite).
-    //מסד הנתונים הוא הקובץ BadIceCream.db בתיקייה המקומית של האפליקציה, ויש בו 3 טבלאות:
+    //מסד הנתונים הוא הקובץ BrainFreeze.db בתיקייה המקומית של האפליקציה, ויש בו 3 טבלאות:
     //User - המשתמשים, GameData - נתוני המשחק של כל משתמש, UserLevel - השיא של כל משתמש בכל שלב
     public static class DataBase
     {
-        static string path = Path.Combine(ApplicationData.Current.LocalFolder.Path, "BadIceCream.db"); //איפה הקובץ נמצא
+        static string path = Path.Combine(ApplicationData.Current.LocalFolder.Path, "BrainFreeze.db"); //איפה הקובץ נמצא
 
         //פותחת חיבור לקובץ של מסד הנתונים
         static SqliteConnection Open()

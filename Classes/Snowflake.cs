@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //פתית שלג: כשהשחקן לוקח אותו, כל המפלצות קופאות. יורש מ-GameObject של המנוע (עצם שלא זז)
     public class Snowflake : GameObject

@@ -1,7 +1,7 @@
 using GameEngine.GameServices;
 using System;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //חקיין: מתחפש לפרי (בננה, ובגל השני ענבים) ולא זז, עד שהשחקן מתקרב אליו ל-2 משבצות.
     //אז הוא מתעורר ורודף אחרי השחקן. קו קרח נעצר בו ומקפיא אותו, וכך אפשר לגלות אותו מרחוק. יורש ממפלצת

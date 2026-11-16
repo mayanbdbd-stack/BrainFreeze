@@ -7,7 +7,7 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media.Imaging;
 using static GameEngine.GameServices.Constants;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //השחקן - גלידה שזזה על הלוח משבצת אחרי משבצת. יורש מ-GameMovingObject של המנוע
     public class Player : GameMovingObject

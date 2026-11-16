@@ -1,6 +1,6 @@
 using GameEngine.GameServices;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //פינגווין: הולך לאט ורודף אחרי השחקן, אבל על שלולית הוא מחליק על הבטן מהר מאוד ולא יכול לפנות.
     //פינגווין שמחליק לתוך קרח מסתחרר ועומד במקום 2 שניות. יורש ממפלצת

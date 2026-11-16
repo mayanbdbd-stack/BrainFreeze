@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //יציאה: סגורה עד שכל הפירות נאספים, ואז נפתחת. שחקן שנכנס ליציאה פתוחה מנצח. יורשת מ-GameObject של המנוע (עצם שלא זז)
     public class Exit : GameObject

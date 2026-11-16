@@ -2,7 +2,7 @@ using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Classes
+namespace BrainFreeze.Classes
 {
     //גשר קרח מעל מים: כולם יכולים ללכת עליו. כשהשחקן שובר אותו, מה שעומד עליו נופל למים. יורש מ-GameObject של המנוע (עצם שלא זז)
     public class IceBridge : GameObject
