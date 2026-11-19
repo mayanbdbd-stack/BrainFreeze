@@ -8,6 +8,10 @@ namespace BrainFreeze.Pages
     //בחירת שלב: השחקן בוחר אחד מהשלבים שכבר פתוחים לו
     public sealed partial class StageSelect : Page
     {
+        //זמני, לבדיקות ולפיתוח: כל 12 השלבים פתוחים לכל שחקן.
+        //לפני ההגשה משנים ל-false, ואז פתוחים רק השלבים שהשחקן כבר הגיע אליהם
+        static readonly bool AllStagesOpen = true;
+
         public StageSelect()
         {
             this.InitializeComponent();
@@ -15,11 +19,11 @@ namespace BrainFreeze.Pages
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
-            //שלב פתוח רק אם השחקן כבר הגיע אליו (MaxLevel = כמה שלבים פתוחים לו)
+            //שלב פתוח אם השחקן כבר הגיע אליו (MaxLevel = כמה שלבים פתוחים לו), או כשכל השלבים פתוחים לבדיקות
             foreach (Button button in StageGrid.Children)
             {
                 int stage = int.Parse(button.Tag.ToString()); //מספר השלב ברשימה Stages.Maps
-                if (stage < GameManager.User.GameData.MaxLevel)
+                if (AllStagesOpen || stage < GameManager.User.GameData.MaxLevel)
                 {
                     button.IsEnabled = true;
                     button.Opacity = 1;
