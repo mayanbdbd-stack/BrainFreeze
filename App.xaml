@@ -30,6 +30,8 @@
         <!-- Frost button: shows a picture, and changes to the cracked picture when the mouse is over it.
              Inside the button put the normal picture, and in Button.Tag put the cracked picture. -->
         <Style x:Key="FrostButtonStyle" TargetType="Button">
+            <!-- No black focus border around the button (Windows draws it on the first button when the page opens) -->
+            <Setter Property="UseSystemFocusVisuals" Value="False"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
