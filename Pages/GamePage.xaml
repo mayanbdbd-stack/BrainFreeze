@@ -12,13 +12,17 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>  <!-- top bar -->
-            <RowDefinition Height="*"/>     <!-- game board -->
+            <RowDefinition Height="*"/>     <!-- game board and live top 5 -->
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>     <!-- game board -->
+            <ColumnDefinition Width="Auto"/>  <!-- live top 5 -->
+        </Grid.ColumnDefinitions>
 
         <!-- Top bar: back button, stage name, lives, time and score.
              The buttons on this page have IsTabStop="False" so they never get keyboard focus:
              otherwise Space (build/break ice) would also "click" the focused button -->
-        <Grid Grid.Row="0" Margin="24,12">
+        <Grid Grid.Row="0" Grid.ColumnSpan="2" Margin="24,12">
             <!-- 3 columns, so a long stage text never goes under the panel on the right -->
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>  <!-- back button -->
@@ -81,7 +85,7 @@
              GameBoard is the engine's Scene (a Canvas that holds all the game objects).
              The Viewbox makes the whole board bigger to fill the free space on any screen
              (the game still works in 40 x 40 squares, only the picture on the screen grows) -->
-        <Viewbox Grid.Row="1" Margin="24,0,24,16">
+        <Viewbox Grid.Row="1" Grid.Column="0" Margin="24,0,24,16">
             <Border BorderBrush="#4DA6D4" BorderThickness="4">
                 <classes:GameBoard x:Name="Board" Width="720" Height="480">
                     <classes:GameBoard.Background>
@@ -91,9 +95,63 @@
             </Border>
         </Viewbox>
 
-        <!-- End of stage panel (hidden while playing): won or lost, the score, and Retry / Next / Home -->
+        <!-- Countdown before the round starts (3, 2, 1). Hidden when the round starts -->
+        <TextBlock x:Name="CountdownText"
+                   Grid.Row="1"
+                   Grid.Column="0"
+                   Text="3"
+                   Style="{StaticResource TitleTextStyle}"
+                   FontSize="160"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   IsHitTestVisible="False"
+                   Visibility="Collapsed"/>
+
+        <!-- Live Top 5: the best total scores of all players, updated by the server -->
+        <Border Grid.Row="1"
+                Grid.Column="1"
+                Style="{StaticResource PanelStyle}"
+                Padding="16,12"
+                Margin="0,0,24,16"
+                VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="Live Top 5"
+                           Style="{StaticResource NormalTextStyle}"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,8"/>
+                <Grid RowSpacing="6" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130"/>  <!-- player -->
+                        <ColumnDefinition Width="60"/>   <!-- score -->
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="LiveName1" Grid.Row="0" Grid.Column="0" Text="---" Style="{StaticResource NormalTextStyle}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="LiveScore1" Grid.Row="0" Grid.Column="1" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="LiveName2" Grid.Row="1" Grid.Column="0" Text="---" Style="{StaticResource NormalTextStyle}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="LiveScore2" Grid.Row="1" Grid.Column="1" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="LiveName3" Grid.Row="2" Grid.Column="0" Text="---" Style="{StaticResource NormalTextStyle}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="LiveScore3" Grid.Row="2" Grid.Column="1" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="LiveName4" Grid.Row="3" Grid.Column="0" Text="---" Style="{StaticResource NormalTextStyle}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="LiveScore4" Grid.Row="3" Grid.Column="1" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="LiveName5" Grid.Row="4" Grid.Column="0" Text="---" Style="{StaticResource NormalTextStyle}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="LiveScore5" Grid.Row="4" Grid.Column="1" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- End of stage panel (hidden while playing): won or lost, the score, and Home (Retry and Next are hidden in online rounds) -->
         <Border x:Name="EndPanel"
                 Grid.RowSpan="2"
+                Grid.ColumnSpan="2"
                 Style="{StaticResource PanelStyle}"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"

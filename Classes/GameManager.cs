@@ -12,7 +12,8 @@ namespace BrainFreeze.Classes
     {
         DispatcherTimer clock;            //שעון השלב: מתקתק פעם בשנייה
 
-        public static User User { get; set; } //השחקן שמחובר עכשיו (null אם אף אחד לא התחבר)
+        public static User User { get; set; }     //השחקן שמחובר עכשיו (null אם אף אחד לא התחבר)
+        public static Client Client { get; set; } //החיבור לשרת (נוצר בחלון ההתחברות לשרת)
 
         public int TimeLeft { get; set; } //כמה שניות נשארו לשלב
         public int Score { get; set; }    //הניקוד בשלב

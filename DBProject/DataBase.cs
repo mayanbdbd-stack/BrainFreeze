@@ -1,17 +1,17 @@
 using DBProject.Models;
 using Microsoft.Data.Sqlite;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using Windows.Storage;
 
 namespace DBProject
 {
-    //כל הפעולות על מסד הנתונים של המשחק (SQLite).
-    //מסד הנתונים הוא הקובץ BrainFreeze.db בתיקייה המקומית של האפליקציה, ויש בו 3 טבלאות:
+    //כל הפעולות על מסד הנתונים של המשחק (SQLite). רק השרת משתמש במחלקה הזאת.
+    //מסד הנתונים הוא הקובץ BrainFreeze.db בתיקייה של השרת, ויש בו 3 טבלאות:
     //User - המשתמשים, GameData - נתוני המשחק של כל משתמש, UserLevel - השיא של כל משתמש בכל שלב
     public static class DataBase
     {
-        static string path = Path.Combine(ApplicationData.Current.LocalFolder.Path, "BrainFreeze.db"); //איפה הקובץ נמצא
+        static string path = Path.Combine(AppContext.BaseDirectory, "BrainFreeze.db"); //הקובץ נמצא ליד קובץ ההרצה של השרת
 
         //פותחת חיבור לקובץ של מסד הנתונים
         static SqliteConnection Open()
@@ -21,11 +21,9 @@ namespace DBProject
             return connection;
         }
 
-        //יוצרת את הטבלאות אם הן עוד לא קיימות (האפליקציה קוראת לה פעם אחת כשהיא נפתחת)
+        //יוצרת את הטבלאות אם הן עוד לא קיימות (השרת קורא לה פעם אחת כשהוא מתחיל)
         public static void CreateTables()
         {
-            SQLitePCL.Batteries_V2.Init(); //מחבר את Microsoft.Data.Sqlite למנוע של SQLite שמגיע עם החבילה
-
             using (SqliteConnection connection = Open())
             {
                 SqliteCommand command = connection.CreateCommand();
@@ -142,8 +140,9 @@ namespace DBProject
             }
         }
 
-        //שומרת את הניקוד של שלב, אם הוא גבוה מהשיא של השחקן בשלב הזה
-        public static void SaveBestScore(int userId, int levelNumber, int score)
+        //שומרת את הניקוד של שלב, אם הוא גבוה מהשיא של השחקן בשלב הזה.
+        //מחזירה true אם משהו השתנה בטבלה (אז טבלת השיאים צריכה להתעדכן)
+        public static bool SaveBestScore(int userId, int levelNumber, int score)
         {
             using (SqliteConnection connection = Open())
             {
@@ -155,7 +154,8 @@ namespace DBProject
                 command.Parameters.AddWithValue("@id", userId);
                 command.Parameters.AddWithValue("@level", levelNumber);
                 command.Parameters.AddWithValue("@score", score);
-                command.ExecuteNonQuery();
+                int changed = command.ExecuteNonQuery(); //כמה שורות נוספו או השתנו
+                return changed > 0;
             }
         }
 

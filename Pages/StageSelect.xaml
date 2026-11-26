@@ -25,9 +25,24 @@
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
 
-            <TextBlock Text="Choose a Stage"
+            <TextBlock x:Name="TitleText"
+                       Text="Choose a Stage"
                        Style="{StaticResource TitleTextStyle}"
-                       Margin="0,0,0,24"/>
+                       Margin="0,0,0,12"/>
+
+            <!-- Who is in the room, and what everyone should do now -->
+            <TextBlock x:Name="PlayersText"
+                       Text="In the room: ---"
+                       Style="{StaticResource NormalTextStyle}"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       Margin="0,0,0,4"/>
+            <TextBlock x:Name="StatusText"
+                       Text="Connecting to the room..."
+                       Style="{StaticResource NormalTextStyle}"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       Margin="0,0,0,16"/>
 
             <Border Style="{StaticResource PanelStyle}">
 

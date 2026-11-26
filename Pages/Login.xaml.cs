@@ -1,8 +1,9 @@
 using BrainFreeze.Classes;
-using DBProject;
 using DBProject.Models;
+using System.Text.Json;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Navigation;
 
 namespace BrainFreeze.Pages
 {
@@ -11,6 +12,16 @@ namespace BrainFreeze.Pages
         public Login()
         {
             this.InitializeComponent();
+        }
+
+        protected override void OnNavigatedTo(NavigationEventArgs e)
+        {
+            GameManager.Client.MessageArrived += MessageArrived; //הדף מקשיב לתשובות של השרת
+        }
+
+        protected override void OnNavigatedFrom(NavigationEventArgs e)
+        {
+            GameManager.Client.MessageArrived -= MessageArrived;
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
@@ -23,18 +34,29 @@ namespace BrainFreeze.Pages
             Frame.Navigate(typeof(Register)); //מעבר לדף ההרשמה
         }
 
-        //התחברות: בודקת את שם המשתמש והסיסמה במסד הנתונים
+        //התחברות: שולחת לשרת את שם המשתמש והסיסמה. השרת בודק אותם במסד הנתונים ועונה
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            User user = DataBase.Login(UsernameInput.Text, PasswordInput.Password);
-            if (user == null)
-            {
-                ErrorText.Text = "Wrong username or password.";
-                return;
-            }
+            User user = new User();
+            user.UserName = UsernameInput.Text;
+            user.UserPassword = PasswordInput.Password;
+            GameManager.Client.Send("Login", JsonSerializer.Serialize(user));
+        }
 
-            GameManager.User = user;          //מעכשיו המשחק יודע מי השחקן
-            Frame.Navigate(typeof(MenuPage)); //מעבר לתפריט
+        //התשובה של השרת
+        private void MessageArrived(string command, string data)
+        {
+            if (command == "LoginOk")
+            {
+                User user = JsonSerializer.Deserialize<User>(data); //המשתמש ונתוני המשחק שלו
+                user.UserPassword = PasswordInput.Password;          //שומרים את הסיסמה רק במשחק, כדי להתחבר מחדש אם החיבור נקטע
+                GameManager.User = user;                            //מעכשיו המשחק יודע מי השחקן
+                Frame.Navigate(typeof(MenuPage));                   //מעבר לתפריט
+            }
+            else if (command == "LoginFailed")
+            {
+                ErrorText.Text = data; //השרת שולח מה לא בסדר
+            }
         }
 
         private void ForgotPasswordLink_Click(object sender, RoutedEventArgs e)

@@ -139,6 +139,7 @@
     <Compile Include="Classes\Wall.cs" />
     <Compile Include="Classes\Water.cs" />
     <Compile Include="Classes\Yeti.cs" />
+    <Compile Include="Client.cs" />
     <Compile Include="Pages\ItemShop.xaml.cs">
       <DependentUpon>ItemShop.xaml</DependentUpon>
     </Compile>
@@ -273,6 +274,9 @@
     <Compile Include="Pages\Register.xaml.cs">
       <DependentUpon>Register.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\ConnectDialog.xaml.cs">
+      <DependentUpon>ConnectDialog.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\StageSelect.xaml.cs">
       <DependentUpon>StageSelect.xaml</DependentUpon>
     </Compile>
@@ -292,6 +296,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Pages\ConnectDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Pages\StageSelect.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -306,6 +314,9 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform">
       <Version>6.2.14</Version>
+    </PackageReference>
+    <PackageReference Include="WatsonTcp">
+      <Version>6.5.1</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
