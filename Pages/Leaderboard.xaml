@@ -29,14 +29,17 @@
                        Style="{StaticResource TitleTextStyle}"
                        Margin="0,0,0,24"/>
 
-            <Border Style="{StaticResource PanelStyle}" Width="460">
+            <Border Style="{StaticResource PanelStyle}" Width="520">
 
-                <!-- Table: rank, player, total score. The code fills the rows from the database; an empty place keeps the dashes -->
+                <!-- Table: rank, player, how many stages they won, and their total time (their best time in every stage they won, added up).
+                     More stages ranks higher; with the same number of stages, the shorter time ranks higher.
+                     The code fills the rows from the server; an empty place keeps the dashes -->
                 <Grid RowSpacing="14">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="60"/>   <!-- rank -->
+                        <ColumnDefinition Width="50"/>   <!-- rank -->
                         <ColumnDefinition Width="*"/>    <!-- player -->
-                        <ColumnDefinition Width="100"/>  <!-- score -->
+                        <ColumnDefinition Width="90"/>   <!-- stages won -->
+                        <ColumnDefinition Width="90"/>   <!-- total time -->
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -50,32 +53,38 @@
                     <!-- Header -->
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="#" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="Player" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
-                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Score" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Stages" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
+                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Time" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
 
                     <!-- Row 1 -->
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="1" Style="{StaticResource NormalTextStyle}"/>
                     <TextBlock x:Name="Name1" Grid.Row="1" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock x:Name="Score1" Grid.Row="1" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Stages1" Grid.Row="1" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Time1" Grid.Row="1" Grid.Column="3" Text="0:00" Style="{StaticResource NormalTextStyle}"/>
 
                     <!-- Row 2 -->
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="2" Style="{StaticResource NormalTextStyle}"/>
                     <TextBlock x:Name="Name2" Grid.Row="2" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock x:Name="Score2" Grid.Row="2" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Stages2" Grid.Row="2" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Time2" Grid.Row="2" Grid.Column="3" Text="0:00" Style="{StaticResource NormalTextStyle}"/>
 
                     <!-- Row 3 -->
                     <TextBlock Grid.Row="3" Grid.Column="0" Text="3" Style="{StaticResource NormalTextStyle}"/>
                     <TextBlock x:Name="Name3" Grid.Row="3" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock x:Name="Score3" Grid.Row="3" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Stages3" Grid.Row="3" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Time3" Grid.Row="3" Grid.Column="3" Text="0:00" Style="{StaticResource NormalTextStyle}"/>
 
                     <!-- Row 4 -->
                     <TextBlock Grid.Row="4" Grid.Column="0" Text="4" Style="{StaticResource NormalTextStyle}"/>
                     <TextBlock x:Name="Name4" Grid.Row="4" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock x:Name="Score4" Grid.Row="4" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Stages4" Grid.Row="4" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Time4" Grid.Row="4" Grid.Column="3" Text="0:00" Style="{StaticResource NormalTextStyle}"/>
 
                     <!-- Row 5 -->
                     <TextBlock Grid.Row="5" Grid.Column="0" Text="5" Style="{StaticResource NormalTextStyle}"/>
                     <TextBlock x:Name="Name5" Grid.Row="5" Grid.Column="1" Text="---" Style="{StaticResource NormalTextStyle}"/>
-                    <TextBlock x:Name="Score5" Grid.Row="5" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Stages5" Grid.Row="5" Grid.Column="2" Text="0" Style="{StaticResource NormalTextStyle}"/>
+                    <TextBlock x:Name="Time5" Grid.Row="5" Grid.Column="3" Text="0:00" Style="{StaticResource NormalTextStyle}"/>
                 </Grid>
             </Border>
         </StackPanel>

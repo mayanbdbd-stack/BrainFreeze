@@ -8,7 +8,7 @@ namespace DBProject
 {
     //כל הפעולות על מסד הנתונים של המשחק (SQLite). רק השרת משתמש במחלקה הזאת.
     //מסד הנתונים הוא הקובץ BrainFreeze.db בתיקייה של השרת, ויש בו 3 טבלאות:
-    //User - המשתמשים, GameData - נתוני המשחק של כל משתמש, UserLevel - השיא של כל משתמש בכל שלב
+    //User - המשתמשים, GameData - נתוני המשחק של כל משתמש, UserLevel - הזמן הכי טוב של כל משתמש בכל שלב שניצח
     public static class DataBase
     {
         static string path = Path.Combine(AppContext.BaseDirectory, "BrainFreeze.db"); //הקובץ נמצא ליד קובץ ההרצה של השרת
@@ -42,7 +42,7 @@ namespace DBProject
                     "CREATE TABLE IF NOT EXISTS UserLevel (" +
                     "UserId INTEGER NOT NULL REFERENCES User(UserId), " +
                     "LevelNumber INTEGER NOT NULL, " +
-                    "BestScore INTEGER NOT NULL, " +
+                    "BestTime INTEGER NOT NULL, " +
                     "PRIMARY KEY (UserId, LevelNumber));";
                 command.ExecuteNonQuery();
             }
@@ -140,38 +140,37 @@ namespace DBProject
             }
         }
 
-        //שומרת את הניקוד של שלב, אם הוא גבוה מהשיא של השחקן בשלב הזה.
-        //מחזירה true אם משהו השתנה בטבלה (אז טבלת השיאים צריכה להתעדכן)
-        public static bool SaveBestScore(int userId, int levelNumber, int score)
+        //שומרת את הזמן של שלב שהשחקן ניצח בו (בשניות), אם הוא מהיר מהזמן הכי טוב שלו בשלב הזה
+        public static void SaveBestTime(int userId, int levelNumber, int seconds)
         {
             using (SqliteConnection connection = Open())
             {
                 SqliteCommand command = connection.CreateCommand();
-                //קודם יוצרים לשלב שורה עם שיא 0 (אם עוד אין לו שורה), ואז מעדכנים את השיא אם הניקוד החדש גבוה יותר
+                //קודם יוצרים לשלב שורה עם הזמן הזה (אם עוד אין לו שורה), ואז מעדכנים אם הזמן החדש קצר יותר
                 command.CommandText =
-                    "INSERT OR IGNORE INTO UserLevel (UserId, LevelNumber, BestScore) VALUES (@id, @level, 0);" +
-                    "UPDATE UserLevel SET BestScore = @score WHERE UserId = @id AND LevelNumber = @level AND BestScore < @score;";
+                    "INSERT OR IGNORE INTO UserLevel (UserId, LevelNumber, BestTime) VALUES (@id, @level, @seconds);" +
+                    "UPDATE UserLevel SET BestTime = @seconds WHERE UserId = @id AND LevelNumber = @level AND BestTime > @seconds;";
                 command.Parameters.AddWithValue("@id", userId);
                 command.Parameters.AddWithValue("@level", levelNumber);
-                command.Parameters.AddWithValue("@score", score);
-                int changed = command.ExecuteNonQuery(); //כמה שורות נוספו או השתנו
-                return changed > 0;
+                command.Parameters.AddWithValue("@seconds", seconds);
+                command.ExecuteNonQuery();
             }
         }
 
-        //מחזירה את 5 השחקנים עם הניקוד הכולל הגבוה ביותר (השיאים שלהם בכל השלבים מחוברים יחד)
+        //מחזירה את 5 השחקנים המובילים: קודם מי שעבר הכי הרבה שלבים, ובשוויון מי שהזמן הכולל שלו הכי קצר.
+        //הזמן הכולל = סכום הזמנים הכי טובים שלו בכל השלבים שעבר
         public static List<HighScore> GetHighScores()
         {
             List<HighScore> highScores = new List<HighScore>();
             using (SqliteConnection connection = Open())
             {
                 SqliteCommand command = connection.CreateCommand();
-                //SUM מחבר את השיאים של כל שחקן, ו-GROUP BY עושה שורה אחת לכל שחקן
+                //COUNT סופר כמה שלבים כל שחקן עבר, SUM מחבר את הזמנים שלו, ו-GROUP BY עושה שורה אחת לכל שחקן
                 command.CommandText =
-                    "SELECT UserName, SUM(BestScore) AS TotalScore " +
+                    "SELECT UserName, COUNT(*) AS StagesCleared, SUM(BestTime) AS TotalSeconds " +
                     "FROM User JOIN UserLevel ON User.UserId = UserLevel.UserId " +
                     "GROUP BY User.UserId " +
-                    "ORDER BY TotalScore DESC " +
+                    "ORDER BY StagesCleared DESC, TotalSeconds ASC " +
                     "LIMIT 5";
 
                 SqliteDataReader reader = command.ExecuteReader();
@@ -179,7 +178,8 @@ namespace DBProject
                 {
                     HighScore highScore = new HighScore();
                     highScore.UserName = reader.GetString(0);
-                    highScore.TotalScore = reader.GetInt32(1);
+                    highScore.StagesCleared = reader.GetInt32(1);
+                    highScore.TotalSeconds = reader.GetInt32(2);
                     highScores.Add(highScore);
                 }
             }

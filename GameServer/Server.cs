@@ -9,25 +9,19 @@ using WatsonTcp;
 
 namespace GameServer
 {
-    //השרת של המשחק. הוא מחזיק את מסד הנתונים ואת החדר.
-    //השרת לא מזיז דמויות: כל שחקן משחק את השלב אצלו, והשרת מתאם התחלה משותפת,
-    //מקבל את הניקוד, שומר שיאים ושולח את טבלת השיאים לכולם.
+    //השרת של המשחק: מחזיק את מסד הנתונים.
+    //כל שחקן משחק את השלבים אצלו, והשרת מטפל במשתמשים, שומר את ההתקדמות, המטבעות והזמנים,
+    //ושולח את טבלת השיאים.
     //כל הודעה היא פקודה (ב-Metadata["Command"]) ומידע (טקסט, בדרך כלל JSON של מחלקה מ-DBProject.Models)
     public class Server : WatsonTcpServer
     {
         const int StagesCount = 12;   //כמה שלבים יש במשחק
         const int SurviveStage = 8;   //שלב 3-2 הוא שלב "Survive": מנצחים בו רק אחרי 2 דקות שלמות
-        const int StageSeconds = 120; //כמה שניות נמשך שלב
+        const int StageSeconds = 120; //כמה שניות נמשך שלב לכל היותר
         const int MaxScore = 3000;    //ניקוד גבוה מזה בשלב אחד לא יכול להיות אמיתי
 
         List<Player> players = new List<Player>(); //כל הלקוחות המחוברים
-        List<Player> room = new List<Player>();    //השחקנים בחדר, לפי סדר ההצטרפות. הראשון הוא המארח
-        bool playing;           //האם סיבוב רץ עכשיו
-        int roundId;            //מספר הסיבוב האחרון
-        int roundStage;         //השלב של הסיבוב (מ-1 עד 12)
-        DateTime roundStart;    //מתי הסיבוב מתחיל (שעון השרת)
-        int leaderboardVersion; //הגרסה של טבלת השיאים
-        object locker = new object(); //בעזרתו השרת מטפל בהודעה אחת בכל פעם, כדי ששני לקוחות לא ישנו את הרשימות באותו רגע
+        object locker = new object(); //בעזרתו השרת מטפל בהודעה אחת בכל פעם, כדי ששני לקוחות לא ישנו את הרשימה באותו רגע
 
         public Server(string ip, int port) : base(ip, port)
         {
@@ -56,10 +50,7 @@ namespace GameServer
             lock (locker)
             {
                 Player player = players.FirstOrDefault(p => p.Guid == e.Client.Guid); //מוצאים את השחקן שהתנתק
-                if (player == null)
-                    return;
                 players.Remove(player);
-                LeaveRoom(player); //אם הוא היה בחדר, כולם מקבלים את מצב החדר החדש
                 Console.WriteLine(e.Client.IpPort + " disconnected");
             }
         }
@@ -88,23 +79,15 @@ namespace GameServer
                     else if (command == "ResetPassword")
                         ResetPassword(player, data);
                     else if (command == "GetLeaderboard")
-                        Send(player, "LeaderboardUpdated", LeaderboardJson());
+                        Send(player, "Leaderboard", JsonSerializer.Serialize(DataBase.GetHighScores()));
 
-                    //פקודות של שחקן מחובר בלבד: השרת יודע מי שלח לפי החיבור, ולכן אי אפשר לשנות ניקוד של מישהו אחר
+                    //פקודות של שחקן מחובר בלבד: השרת יודע מי שלח לפי החיבור, ולכן אי אפשר לשנות נתונים של מישהו אחר
                     else if (player.User == null)
                         return;
-                    else if (command == "JoinRoom")
-                        JoinRoom(player);
-                    else if (command == "LeaveRoom")
-                        LeaveRoom(player);
-                    else if (command == "StartRound")
-                        StartRound(player, data);
-                    else if (command == "ScoreProgress")
-                        UpdateScore(player, data);
+                    else if (command == "StageStarted")
+                        StartStage(player, data);
                     else if (command == "StageFinished")
                         FinishStage(player, data);
-                    else if (command == "LeaveRound")
-                        LeaveRound(player);
                 }
                 catch (Exception ex)
                 {
@@ -163,14 +146,13 @@ namespace GameServer
                 LogIn(player, user);
         }
 
-        //מחברת את המשתמש לחיבור הזה, ושולחת לו את הנתונים שלו ואת טבלת השיאים
+        //מחברת את המשתמש לחיבור הזה ושולחת לו את הנתונים שלו
         private void LogIn(Player player, User user)
         {
-            LeaveRoom(player);       //אם בחיבור הזה כבר היה משתמש אחר בחדר, הוא יוצא
-            user.UserPassword = "";  //לא שולחים את הסיסמה חזרה ברשת
+            user.UserPassword = ""; //לא שולחים את הסיסמה חזרה ברשת
             player.User = user;
+            player.Stage = 0;
             Send(player, "LoginOk", JsonSerializer.Serialize(user));
-            Send(player, "LeaderboardUpdated", LeaderboardJson());
             Console.WriteLine(user.UserName + " logged in from " + player.IpPort);
         }
 
@@ -187,144 +169,52 @@ namespace GameServer
                 Send(player, "ResetOk", "ok");
         }
 
-        //השחקן נכנס לחדר (לדף בחירת השלב)
-        private void JoinRoom(Player player)
-        {
-            if (!room.Contains(player))
-                room.Add(player);
-            SendRoom();
-        }
-
-        //השחקן יצא מהחדר (חזר לתפריט, התנתק או התחבר כמשתמש אחר)
-        private void LeaveRoom(Player player)
-        {
-            if (!room.Contains(player))
-                return;
-            room.Remove(player);
-            player.InRound = false;
-            if (playing && !room.Any(p => p.InRound))
-                playing = false; //אף אחד כבר לא משחק בסיבוב
-            SendRoom();
-        }
-
-        //שולחת לכל מי שבחדר את מצב החדר: מי בחדר, מי המארח והאם סיבוב רץ
-        private void SendRoom()
-        {
-            RoomState state = new RoomState();
-            foreach (Player p in room)
-                state.Players.Add(p.User.UserName);
-            if (room.Count > 0)
-                state.Host = room[0].User.UserName; //המארח הוא הראשון שנכנס לחדר
-            state.Playing = playing;
-
-            string json = JsonSerializer.Serialize(state);
-            foreach (Player p in room)
-                Send(p, "RoomUpdated", json);
-        }
-
-        //המארח בחר שלב: כל מי שבחדר מתחיל אותו באותו רגע, עוד 3 שניות לפי שעון השרת
-        private void StartRound(Player player, string data)
+        //השחקן התחיל שלב: השרת זוכר איזה שלב ומתי, כדי למדוד את הזמן בעצמו
+        private void StartStage(Player player, string data)
         {
             int stage = int.Parse(data);
-            if (room.Count == 0 || room[0] != player)
-                return; //רק המארח מתחיל
-            if (playing || stage < 1 || stage > StagesCount)
-                return;
-
-            playing = true;
-            roundId++;
-            roundStage = stage;
-            roundStart = DateTime.UtcNow.AddSeconds(3); //ספירה לאחור 3, 2, 1
-            foreach (Player p in room)
+            if (stage < 1 || stage > player.User.GameData.MaxLevel)
             {
-                p.InRound = true;
-                p.LastSequence = 0;
-                p.LastScore = 0;
+                player.Stage = 0; //שלב שעוד לא נפתח לשחקן לא נשמר
+                return;
             }
-
-            StartScheduled start = new StartScheduled();
-            start.RoundId = roundId;
-            start.StageNumber = stage;
-            start.StartAtUtc = roundStart;
-            start.ServerNowUtc = DateTime.UtcNow;
-            string json = JsonSerializer.Serialize(start);
-            foreach (Player p in room)
-                Send(p, "StartScheduled", json);
-            SendRoom(); //עכשיו Playing = true
-            Console.WriteLine("Round " + roundId + ": stage " + stage + ", " + room.Count + " players");
+            player.Stage = stage;
+            player.StageStart = DateTime.UtcNow;
         }
 
-        //עדכון ניקוד באמצע שלב. השרת בודק שהוא שייך לסיבוב ולשלב הפעילים, שהוא חדש, ושהניקוד הגיוני
-        private void UpdateScore(Player player, string data)
-        {
-            ScoreProgress progress = JsonSerializer.Deserialize<ScoreProgress>(data);
-            if (!player.InRound || progress.RoundId != roundId || progress.StageNumber != roundStage)
-                return; //לא מהסיבוב הזה
-            if (progress.Sequence <= player.LastSequence)
-                return; //עדכון ישן או כפול
-            if (progress.Score < player.LastScore || progress.Score > MaxScore)
-                return; //הניקוד במשחק רק עולה, ולא יכול להיות גבוה מדי
-
-            player.LastSequence = progress.Sequence;
-            player.LastScore = progress.Score;
-            if (DataBase.SaveBestScore(player.User.UserId, progress.StageNumber, progress.Score))
-                SendLeaderboardToAll(); //השיא השתנה, אז גם הסכום הכולל
-        }
-
-        //סוף שלב: נשלח פעם אחת. השרת שומר מטבעות, שיא, ופותח את השלב הבא אחרי ניצחון
+        //סוף שלב: השרת שומר מטבעות, ואחרי ניצחון גם את הזמן הכי טוב ופותח את השלב הבא
         private void FinishStage(Player player, string data)
         {
             StageFinished result = JsonSerializer.Deserialize<StageFinished>(data);
-            if (!player.InRound || result.RoundId != roundId || result.StageNumber != roundStage)
-                return; //לא מהסיבוב הזה, או שהשלב כבר נשמר
-            if (result.Score < player.LastScore || result.Score > MaxScore)
-                return;
-            double seconds = (DateTime.UtcNow - roundStart).TotalSeconds; //כמה זמן עבר לפי שעון השרת
-            if (result.Won && roundStage == SurviveStage && seconds < StageSeconds - 5)
-                return; //ניצחון בשלב Survive אפשרי רק כשהזמן נגמר
+            if (player.Stage == 0 || result.StageNumber != player.Stage)
+                return; //זה לא השלב שהשחקן התחיל, או שהתוצאה שלו כבר נשמרה
+            if (result.Score < 0 || result.Score > MaxScore)
+                return; //ניקוד לא אפשרי
+            player.Stage = 0; //תוצאה אחת לכל התחלה של שלב
+
+            //השרת מודד את הזמן בעצמו: מההודעה StageStarted עד עכשיו
+            int seconds = (int)Math.Round((DateTime.UtcNow - player.StageStart).TotalSeconds);
+            if (seconds < 1)
+                seconds = 1;
+            if (seconds > StageSeconds)
+                seconds = StageSeconds; //שלב נגמר תמיד אחרי 2 דקות לכל היותר (עיכוב ברשת לא נחשב)
+
+            bool won = result.Won;
+            if (won && result.StageNumber == SurviveStage && seconds < StageSeconds - 5)
+                won = false; //ניצחון בשלב Survive אפשרי רק כשהזמן נגמר
 
             GameData gameData = player.User.GameData;
-            gameData.Money += result.Score / 10; //מטבע על כל 10 נקודות
-            if (result.Won && result.StageNumber == gameData.MaxLevel && gameData.MaxLevel < StagesCount)
-                gameData.MaxLevel++; //ניצחון בשלב האחרון שפתוח לשחקן פותח את הבא
+            gameData.Money += result.Score / 10; //מטבע על כל 10 נקודות, גם אחרי הפסד
+            if (won)
+            {
+                DataBase.SaveBestTime(player.User.UserId, result.StageNumber, seconds);
+                if (result.StageNumber == gameData.MaxLevel && gameData.MaxLevel < StagesCount)
+                    gameData.MaxLevel++; //ניצחון בשלב האחרון שפתוח לשחקן פותח את הבא
+            }
             DataBase.SaveGameData(gameData);
-            DataBase.SaveBestScore(player.User.UserId, result.StageNumber, result.Score);
 
             Send(player, "GameDataUpdated", JsonSerializer.Serialize(gameData));
-            SendLeaderboardToAll();
-            LeaveRound(player);
-            Console.WriteLine(player.User.UserName + " finished stage " + result.StageNumber + ": " + result.Score + (result.Won ? " (won)" : " (lost)"));
-        }
-
-        //השחקן סיים את הסיבוב או יצא ממנו. כשאף אחד כבר לא משחק, הסיבוב נגמר והמארח יכול לבחור שלב חדש
-        private void LeaveRound(Player player)
-        {
-            if (!player.InRound)
-                return;
-            player.InRound = false;
-            if (!room.Any(p => p.InRound))
-            {
-                playing = false;
-                SendRoom();
-            }
-        }
-
-        //טבלת השיאים העדכנית כ-JSON
-        private string LeaderboardJson()
-        {
-            LeaderboardUpdated leaderboard = new LeaderboardUpdated();
-            leaderboard.Version = leaderboardVersion;
-            leaderboard.Entries = DataBase.GetHighScores();
-            return JsonSerializer.Serialize(leaderboard);
-        }
-
-        //שולחת את טבלת השיאים החדשה לכל הלקוחות המחוברים
-        private void SendLeaderboardToAll()
-        {
-            leaderboardVersion++;
-            string json = LeaderboardJson();
-            foreach (Player p in players)
-                Send(p, "LeaderboardUpdated", json);
+            Console.WriteLine(player.User.UserName + " finished stage " + result.StageNumber + " in " + seconds + " s" + (won ? " (won)" : " (lost)"));
         }
     }
 }
