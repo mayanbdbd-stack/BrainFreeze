@@ -27,12 +27,108 @@
 
             <TextBlock Text="Leaderboard"
                        Style="{StaticResource TitleTextStyle}"
-                       Margin="0,0,0,24"/>
+                       Margin="0,0,0,16"/>
+
+            <!-- Which table to show: the whole game, or one stage. Tag = 0 for the whole game, 1 to 12 for a stage.
+                 The green candy button is for now, like on the stage page. -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                <Button Tag="0" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="150" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="All stages" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,16">
+                <Button Tag="1" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="1-1" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="2" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="1-2" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="3" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="1-3" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="4" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="2-1" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="5" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="2-2" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="6" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="2-3" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="7" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="3-1" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="8" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="3-2" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="9" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="3-3" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="10" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="4-1" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="11" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="4-2" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+                <Button Tag="12" Style="{StaticResource ImageButtonStyle}" Margin="3,0" Click="BoardButton_Click">
+                    <Grid Width="62" Height="40">
+                        <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png" Stretch="Fill"/>
+                        <TextBlock Text="4-3" Style="{StaticResource ButtonTextStyle}" FontSize="15"/>
+                    </Grid>
+                </Button>
+            </StackPanel>
+
+            <!-- Which table is shown now -->
+            <TextBlock x:Name="TableTitle"
+                       Text="All stages"
+                       Style="{StaticResource NormalTextStyle}"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,12"/>
 
             <Border Style="{StaticResource PanelStyle}" Width="520">
 
-                <!-- Table: rank, player, how many stages they won, and their total time (their best time in every stage they won, added up).
-                     More stages ranks higher; with the same number of stages, the shorter time ranks higher.
+                <!-- Table: rank, player, stages won and time.
+                     All stages: their best time in every stage they won, added up; more stages ranks higher,
+                     and with the same number of stages the shorter time ranks higher.
+                     One stage: their best time in that stage (the Stages column stays empty).
                      The code fills the rows from the server; an empty place keeps the dashes -->
                 <Grid RowSpacing="14">
                     <Grid.ColumnDefinitions>
@@ -53,7 +149,7 @@
                     <!-- Header -->
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="#" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="Player" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
-                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Stages" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
+                    <TextBlock x:Name="StagesHeader" Grid.Row="0" Grid.Column="2" Text="Stages" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
                     <TextBlock Grid.Row="0" Grid.Column="3" Text="Time" Style="{StaticResource NormalTextStyle}" FontWeight="Bold"/>
 
                     <!-- Row 1 -->

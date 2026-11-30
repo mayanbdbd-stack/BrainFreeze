@@ -79,7 +79,7 @@ namespace GameServer
                     else if (command == "ResetPassword")
                         ResetPassword(player, data);
                     else if (command == "GetLeaderboard")
-                        Send(player, "Leaderboard", JsonSerializer.Serialize(DataBase.GetHighScores()));
+                        SendLeaderboard(player, data);
 
                     //פקודות של שחקן מחובר בלבד: השרת יודע מי שלח לפי החיבור, ולכן אי אפשר לשנות נתונים של מישהו אחר
                     else if (player.User == null)
@@ -88,6 +88,14 @@ namespace GameServer
                         StartStage(player, data);
                     else if (command == "StageFinished")
                         FinishStage(player, data);
+                    else if (command == "Logout")
+                        Logout(player);
+                    else if (command == "GetMaps")
+                        Send(player, "Maps", JsonSerializer.Serialize(DataBase.GetMaps()));
+                    else if (command == "SaveMap")
+                        SaveMap(player, data);
+                    else if (command == "DeleteMap")
+                        DeleteMap(player, data);
                 }
                 catch (Exception ex)
                 {
@@ -113,8 +121,8 @@ namespace GameServer
             string error = "";
             if (user.UserName == null || user.UserName.Length < 3 || user.UserName.Length > 12)
                 error = "The username must be 3 to 12 characters.";
-            else if (user.UserMail == null || !user.UserMail.Contains("@"))
-                error = "Please enter a real email.";
+            else if (!User.IsValidMail(user.UserMail))
+                error = "Please enter a real email, like name@mail.com.";
             else if (user.UserPassword == null || user.UserPassword.Length < 4)
                 error = "The password must be at least 4 characters.";
             else if (DataBase.UserExists(user.UserName))
@@ -156,17 +164,83 @@ namespace GameServer
             Console.WriteLine(user.UserName + " logged in from " + player.IpPort);
         }
 
-        //שכחתי סיסמה: הסיסמה מתחלפת רק אם שם המשתמש והאימייל מתאימים
+        //התנתקות: החיבור נשאר, אבל אין בו יותר משתמש (כך אפשר להתחבר עם המשתמש הזה גם ממחשב אחר)
+        private void Logout(Player player)
+        {
+            Console.WriteLine(player.User.UserName + " logged out");
+            player.User = null;
+            player.Stage = 0;
+        }
+
+        //שמירת מפה מבונה השלבים: השרת בודק אותה שוב, ומפה קיימת רק מי שבנה אותה יכול לשנות
+        private void SaveMap(Player player, string data)
+        {
+            Map map = JsonSerializer.Deserialize<Map>(data);
+
+            string error = MapChecker.Check(map);
+            if (error != "")
+            {
+                Send(player, "MapFailed", error);
+                return;
+            }
+            if (map.MapId != 0 && DataBase.GetMapOwner(map.MapId) != player.User.UserId)
+            {
+                Send(player, "MapFailed", "You can only change your own maps.");
+                return;
+            }
+
+            map.UserId = player.User.UserId; //הבונה הוא תמיד מי שמחובר בחיבור הזה, לא מה שהלקוח כתב
+            DataBase.SaveMap(map);
+            Send(player, "MapSaved", "ok");
+            Console.WriteLine(player.User.UserName + " saved the map " + map.MapName);
+        }
+
+        //מחיקת מפה: רק מי שבנה אותה. אחרי המחיקה השרת שולח את רשימת המפות החדשה
+        private void DeleteMap(Player player, string data)
+        {
+            int mapId = int.Parse(data);
+            if (DataBase.GetMapOwner(mapId) != player.User.UserId)
+            {
+                Send(player, "MapFailed", "You can only delete your own maps.");
+                return;
+            }
+            DataBase.DeleteMap(mapId);
+            Send(player, "Maps", JsonSerializer.Serialize(DataBase.GetMaps()));
+            Console.WriteLine(player.User.UserName + " deleted map " + mapId);
+        }
+
+        //טבלת השיאים. המידע הוא מספר: "0" = המשחק כולו, "1" עד "12" = שלב אחד
+        private void SendLeaderboard(Player player, string data)
+        {
+            int stage = int.Parse(data);
+            List<HighScore> highScores;
+            if (stage >= 1 && stage <= StagesCount)
+                highScores = DataBase.GetStageHighScores(stage); //5 הזמנים הכי טובים בשלב
+            else
+                highScores = DataBase.GetHighScores();           //לפי מספר השלבים ואז הזמן הכולל
+            Send(player, "Leaderboard", JsonSerializer.Serialize(highScores));
+        }
+
+        //שכחתי סיסמה: הסיסמה מתחלפת רק אם שם המשתמש והאימייל מתאימים, והסיסמה החדשה שונה מהקודמת
         private void ResetPassword(Player player, string data)
         {
             User typed = JsonSerializer.Deserialize<User>(data); //UserPassword = הסיסמה החדשה
 
+            string oldPassword = null;
+            if (typed.UserName != null && typed.UserMail != null)
+                oldPassword = DataBase.GetPassword(typed.UserName, typed.UserMail); //null אם השם והאימייל לא מתאימים
+
             if (typed.UserPassword == null || typed.UserPassword.Length < 4)
                 Send(player, "ResetFailed", "The password must be at least 4 characters.");
-            else if (typed.UserName == null || typed.UserMail == null || !DataBase.ResetPassword(typed.UserName, typed.UserMail, typed.UserPassword))
+            else if (oldPassword == null)
                 Send(player, "ResetFailed", "This username and email don't match.");
+            else if (typed.UserPassword == oldPassword)
+                Send(player, "ResetFailed", "The new password must be different from the old one.");
             else
+            {
+                DataBase.ResetPassword(typed.UserName, typed.UserMail, typed.UserPassword);
                 Send(player, "ResetOk", "ok");
+            }
         }
 
         //השחקן התחיל שלב: השרת זוכר איזה שלב ומתי, כדי למדוד את הזמן בעצמו

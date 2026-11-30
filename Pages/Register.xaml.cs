@@ -43,8 +43,8 @@ namespace BrainFreeze.Pages
 
             if (userName.Length < 3 || userName.Length > 12)
                 ErrorText.Text = "The username must be 3 to 12 characters.";
-            else if (!mail.Contains("@"))
-                ErrorText.Text = "Please enter a real email.";
+            else if (!User.IsValidMail(mail))
+                ErrorText.Text = "Please enter a real email, like name@mail.com.";
             else if (password.Length < 4)
                 ErrorText.Text = "The password must be at least 4 characters.";
             else if (password != ConfirmPasswordInput.Password)

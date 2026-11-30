@@ -12,6 +12,7 @@ namespace BrainFreeze.Pages
     {
         GameManager manager; //מנהל המשחק של השלב
         int stage;           //מספר השלב ברשימה Stages.Maps (מ-0 עד 11)
+        Map customMap;       //מפה שנבנתה על ידי שחקן (null כשמשחקים באחד מ-12 השלבים)
 
         public GamePage()
         {
@@ -20,7 +21,10 @@ namespace BrainFreeze.Pages
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
-            stage = (int)e.Parameter; //השלב שהשחקן בחר בדף בחירת השלב
+            if (e.Parameter is Map)
+                customMap = (Map)e.Parameter; //מפה שהשחקן בחר בדף המפות
+            else
+                stage = (int)e.Parameter;     //השלב שהשחקן בחר בדף בחירת השלב
 
             //הדף נרשם לאירועים של המנוע כדי להציג את הניקוד, הזמן, החיים וסוף השלב
             Manager.GameEvent.OnScoreRefresh += ShowScore;
@@ -52,9 +56,18 @@ namespace BrainFreeze.Pages
             Manager.GameEvent.OnKeyUp = null;
 
             manager = new GameManager(Board);
-            Board.Goal = Stages.Goals[stage];
-            Board.RunawayGrapes = stage >= Stages.StagesPerWorld; //מעולם 2 והלאה הענבים בורחים מהשחקן
-            Board.LoadMap(Stages.Maps[stage]);
+            if (customMap != null)
+            {
+                Board.Goal = customMap.Goal;
+                Board.RunawayGrapes = false;
+                Board.LoadMap(customMap.MapText.Split('\n')); //המפה מגיעה כטקסט אחד, שורה בכל שורת טקסט
+            }
+            else
+            {
+                Board.Goal = Stages.Goals[stage];
+                Board.RunawayGrapes = stage >= Stages.StagesPerWorld; //מעולם 2 והלאה הענבים בורחים מהשחקן
+                Board.LoadMap(Stages.Maps[stage]);
+            }
 
             //שם השלב והמטרה שלו, למשל "Stage 1-3: Freeze all the monsters at once!"
             string goalText = "Collect all the fruit!";
@@ -68,14 +81,18 @@ namespace BrainFreeze.Pages
                 goalText = "Collect all the fruit and keep the cone safe!";
             if (Board.Goal == "Yeti")
                 goalText = "Freeze the Yeti 3 times!";
-            StageText.Text = "Stage " + (stage / Stages.StagesPerWorld + 1) + "-" + (stage % Stages.StagesPerWorld + 1) + ": " + goalText;
+            if (customMap != null)
+                StageText.Text = "Map \"" + customMap.MapName + "\" by " + customMap.Creator + ": " + goalText;
+            else
+                StageText.Text = "Stage " + (stage / Stages.StagesPerWorld + 1) + "-" + (stage % Stages.StagesPerWorld + 1) + ": " + goalText;
             ShowScore();
             ShowTime(manager.TimeLeft);
             ShowLives(manager.Lives);
             EndPanel.Visibility = Visibility.Collapsed;
 
             manager.Start();
-            GameManager.Client.Send("StageStarted", (stage + 1).ToString()); //השרת מתחיל למדוד את הזמן (בשרת השלבים מ-1 עד 12)
+            if (customMap == null) //מפה של שחקן לא נכנסת לטבלת השיאים
+                GameManager.Client.Send("StageStarted", (stage + 1).ToString()); //השרת מתחיל למדוד את הזמן (בשרת השלבים מ-1 עד 12)
         }
 
         //מציגה את הניקוד (המנוע מפעיל אותה דרך האירוע OnScoreRefresh)
@@ -99,11 +116,14 @@ namespace BrainFreeze.Pages
         //סוף השלב: מציגה אם ניצחת או הפסדת (המנוע מפעיל אותה דרך האירוע OnGameOver)
         private void ShowEndPanel()
         {
-            SendResult();
+            if (customMap == null) //מפה של שחקן לא שולחת תוצאה לשרת
+                SendResult();
 
             bool lastStage = stage == Stages.Maps.Length - 1;
 
-            if (manager.Won && lastStage)
+            if (manager.Won && customMap != null)
+                EndTitle.Text = "Map complete!";
+            else if (manager.Won && lastStage)
                 EndTitle.Text = "You finished the game!";
             else if (manager.Won)
                 EndTitle.Text = "Stage complete!";
@@ -115,7 +135,7 @@ namespace BrainFreeze.Pages
             EndScore.Text = "Score: " + manager.Score;
 
             //"הבא" מופיע רק אחרי ניצחון, ורק אם יש עוד שלב
-            if (manager.Won && !lastStage)
+            if (manager.Won && !lastStage && customMap == null)
                 NextButton.Visibility = Visibility.Visible;
             else
                 NextButton.Visibility = Visibility.Collapsed;

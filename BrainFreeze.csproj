@@ -280,6 +280,12 @@
     <Compile Include="Pages\StageSelect.xaml.cs">
       <DependentUpon>StageSelect.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\MapsPage.xaml.cs">
+      <DependentUpon>MapsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\BuilderPage.xaml.cs">
+      <DependentUpon>BuilderPage.xaml</DependentUpon>
+    </Compile>
     <Page Include="Pages\ForgotPassword.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -301,6 +307,14 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\StageSelect.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\MapsPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\BuilderPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -7,8 +7,9 @@ using System.IO;
 namespace DBProject
 {
     //כל הפעולות על מסד הנתונים של המשחק (SQLite). רק השרת משתמש במחלקה הזאת.
-    //מסד הנתונים הוא הקובץ BrainFreeze.db בתיקייה של השרת, ויש בו 3 טבלאות:
-    //User - המשתמשים, GameData - נתוני המשחק של כל משתמש, UserLevel - הזמן הכי טוב של כל משתמש בכל שלב שניצח
+    //מסד הנתונים הוא הקובץ BrainFreeze.db בתיקייה של השרת, ויש בו 4 טבלאות:
+    //User - המשתמשים, GameData - נתוני המשחק של כל משתמש, UserLevel - הזמן הכי טוב של כל משתמש בכל שלב שניצח,
+    //Maps - המפות שהמשתמשים בנו בבונה השלבים
     public static class DataBase
     {
         static string path = Path.Combine(AppContext.BaseDirectory, "BrainFreeze.db"); //הקובץ נמצא ליד קובץ ההרצה של השרת
@@ -43,7 +44,88 @@ namespace DBProject
                     "UserId INTEGER NOT NULL REFERENCES User(UserId), " +
                     "LevelNumber INTEGER NOT NULL, " +
                     "BestTime INTEGER NOT NULL, " +
-                    "PRIMARY KEY (UserId, LevelNumber));";
+                    "PRIMARY KEY (UserId, LevelNumber));" +
+
+                    "CREATE TABLE IF NOT EXISTS Maps (" +
+                    "MapId INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "UserId INTEGER NOT NULL REFERENCES User(UserId), " +
+                    "MapName TEXT NOT NULL, " +
+                    "Goal TEXT NOT NULL, " +
+                    "MapText TEXT NOT NULL);";
+                command.ExecuteNonQuery();
+            }
+        }
+
+        //מחזירה את כל המפות שהמשתמשים בנו, עם שם הבונה, מהחדשה לישנה
+        public static List<Map> GetMaps()
+        {
+            List<Map> maps = new List<Map>();
+            using (SqliteConnection connection = Open())
+            {
+                SqliteCommand command = connection.CreateCommand();
+                command.CommandText =
+                    "SELECT MapId, Maps.UserId, UserName, MapName, Goal, MapText " +
+                    "FROM Maps JOIN User ON Maps.UserId = User.UserId " +
+                    "ORDER BY MapId DESC";
+
+                SqliteDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    Map map = new Map();
+                    map.MapId = reader.GetInt32(0);
+                    map.UserId = reader.GetInt32(1);
+                    map.Creator = reader.GetString(2);
+                    map.MapName = reader.GetString(3);
+                    map.Goal = reader.GetString(4);
+                    map.MapText = reader.GetString(5);
+                    maps.Add(map);
+                }
+            }
+            return maps;
+        }
+
+        //מחזירה את מספר המשתמש שבנה את המפה, או 0 אם אין מפה כזאת (השרת בודק בעזרתה מי מותר לו לשנות אותה)
+        public static int GetMapOwner(int mapId)
+        {
+            using (SqliteConnection connection = Open())
+            {
+                SqliteCommand command = connection.CreateCommand();
+                command.CommandText = "SELECT UserId FROM Maps WHERE MapId = @mapId";
+                command.Parameters.AddWithValue("@mapId", mapId);
+                object owner = command.ExecuteScalar(); //null אם לא נמצאה שורה
+                if (owner == null)
+                    return 0;
+                return Convert.ToInt32(owner);
+            }
+        }
+
+        //מוסיפה מפה חדשה (MapId = 0), או מעדכנת מפה קיימת
+        public static void SaveMap(Map map)
+        {
+            using (SqliteConnection connection = Open())
+            {
+                SqliteCommand command = connection.CreateCommand();
+                if (map.MapId == 0)
+                    command.CommandText = "INSERT INTO Maps (UserId, MapName, Goal, MapText) VALUES (@userId, @name, @goal, @text)";
+                else
+                    command.CommandText = "UPDATE Maps SET MapName = @name, Goal = @goal, MapText = @text WHERE MapId = @mapId";
+                command.Parameters.AddWithValue("@userId", map.UserId);
+                command.Parameters.AddWithValue("@name", map.MapName);
+                command.Parameters.AddWithValue("@goal", map.Goal);
+                command.Parameters.AddWithValue("@text", map.MapText);
+                command.Parameters.AddWithValue("@mapId", map.MapId);
+                command.ExecuteNonQuery();
+            }
+        }
+
+        //מוחקת מפה
+        public static void DeleteMap(int mapId)
+        {
+            using (SqliteConnection connection = Open())
+            {
+                SqliteCommand command = connection.CreateCommand();
+                command.CommandText = "DELETE FROM Maps WHERE MapId = @mapId";
+                command.Parameters.AddWithValue("@mapId", mapId);
                 command.ExecuteNonQuery();
             }
         }
@@ -107,6 +189,23 @@ namespace DBProject
                 user.GameData.MaxLevel = reader.GetInt32(4);
                 user.GameData.Money = reader.GetInt32(5);
                 return user;
+            }
+        }
+
+        //מחזירה את הסיסמה הנוכחית של המשתמש עם השם והאימייל האלה, או null אם אין משתמש כזה
+        //(השרת בודק בעזרתה שהסיסמה החדשה שונה מהקודמת)
+        public static string GetPassword(string userName, string mail)
+        {
+            using (SqliteConnection connection = Open())
+            {
+                SqliteCommand command = connection.CreateCommand();
+                command.CommandText = "SELECT UserPassword FROM User WHERE UserName = @name AND UserMail = @mail";
+                command.Parameters.AddWithValue("@name", userName);
+                command.Parameters.AddWithValue("@mail", mail);
+                object password = command.ExecuteScalar(); //null אם לא נמצאה שורה
+                if (password == null)
+                    return null;
+                return password.ToString();
             }
         }
 
@@ -180,6 +279,34 @@ namespace DBProject
                     highScore.UserName = reader.GetString(0);
                     highScore.StagesCleared = reader.GetInt32(1);
                     highScore.TotalSeconds = reader.GetInt32(2);
+                    highScores.Add(highScore);
+                }
+            }
+            return highScores;
+        }
+
+        //מחזירה את 5 הזמנים הכי טובים בשלב אחד (levelNumber מ-1 עד 12), מהמהיר לאיטי
+        public static List<HighScore> GetStageHighScores(int levelNumber)
+        {
+            List<HighScore> highScores = new List<HighScore>();
+            using (SqliteConnection connection = Open())
+            {
+                SqliteCommand command = connection.CreateCommand();
+                command.CommandText =
+                    "SELECT UserName, BestTime " +
+                    "FROM User JOIN UserLevel ON User.UserId = UserLevel.UserId " +
+                    "WHERE LevelNumber = @level " +
+                    "ORDER BY BestTime ASC " +
+                    "LIMIT 5";
+                command.Parameters.AddWithValue("@level", levelNumber);
+
+                SqliteDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    HighScore highScore = new HighScore();
+                    highScore.UserName = reader.GetString(0);
+                    highScore.StagesCleared = 1;               //בטבלה של שלב אחד: השלב הזה
+                    highScore.TotalSeconds = reader.GetInt32(1); //הזמן הכי טוב שלו בשלב
                     highScores.Add(highScore);
                 }
             }
