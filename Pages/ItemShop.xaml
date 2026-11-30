@@ -47,48 +47,15 @@
                        FontWeight="Bold"
                        Margin="8,0"/>
 
-            <StackPanel Orientation="Horizontal">
-
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Ellipse Width="60" Height="60" Fill="#EBD9A8"/>
-                        <TextBlock Text="Vanilla" Style="{StaticResource NormalTextStyle}" HorizontalAlignment="Center" Margin="0,8"/>
-                        <Button Style="{StaticResource ImageButtonStyle}" HorizontalAlignment="Center" IsEnabled="False">
-                            <Grid Width="120" Height="58">
-                                <Image Source="ms-appx:///Assets/Buttons/ButtonGray.png"/>
-                                <TextBlock Text="Owned" Style="{StaticResource ButtonTextStyle}"/>
-                            </Grid>
-                        </Button>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Ellipse Width="60" Height="60" Fill="#7B4A2E"/>
-                        <TextBlock Text="Chocolate" Style="{StaticResource NormalTextStyle}" HorizontalAlignment="Center" Margin="0,8"/>
-                        <Button Style="{StaticResource ImageButtonStyle}" HorizontalAlignment="Center">
-                            <Grid Width="120" Height="58">
-                                <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
-                                <TextBlock Text="Buy 50" Style="{StaticResource ButtonTextStyle}"/>
-                            </Grid>
-                        </Button>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Ellipse Width="60" Height="60" Fill="#F4A3B8"/>
-                        <TextBlock Text="Strawberry" Style="{StaticResource NormalTextStyle}" HorizontalAlignment="Center" Margin="0,8"/>
-                        <Button Style="{StaticResource ImageButtonStyle}" HorizontalAlignment="Center">
-                            <Grid Width="120" Height="58">
-                                <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
-                                <TextBlock Text="Buy 100" Style="{StaticResource ButtonTextStyle}"/>
-                            </Grid>
-                        </Button>
-                    </StackPanel>
-                </Border>
-
-            </StackPanel>
+            <!-- The character cards are made in code, one for each product.
+                 With many friends' photos the row gets long, so it scrolls sideways -->
+            <ScrollViewer HorizontalScrollMode="Enabled"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollMode="Disabled"
+                          VerticalScrollBarVisibility="Disabled"
+                          MaxWidth="1100">
+                <StackPanel x:Name="CharactersRow" Orientation="Horizontal"/>
+            </ScrollViewer>
 
             <!-- ===== Backgrounds ===== -->
             <TextBlock Text="Backgrounds"
@@ -96,48 +63,11 @@
                        FontWeight="Bold"
                        Margin="8,8,8,0"/>
 
-            <StackPanel Orientation="Horizontal">
+            <!-- The background cards are made in code, one for each product -->
+            <StackPanel x:Name="BackgroundsRow" Orientation="Horizontal"/>
 
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Image Source="ms-appx:///Assets/Backgrounds/Ice.png" Height="60" Stretch="UniformToFill"/>
-                        <TextBlock Text="Ice" Style="{StaticResource NormalTextStyle}" HorizontalAlignment="Center" Margin="0,8"/>
-                        <Button Style="{StaticResource ImageButtonStyle}" HorizontalAlignment="Center" IsEnabled="False">
-                            <Grid Width="120" Height="58">
-                                <Image Source="ms-appx:///Assets/Buttons/ButtonGray.png"/>
-                                <TextBlock Text="Owned" Style="{StaticResource ButtonTextStyle}"/>
-                            </Grid>
-                        </Button>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Image Source="ms-appx:///Assets/Backgrounds/Night.png" Height="60" Stretch="UniformToFill"/>
-                        <TextBlock Text="Night" Style="{StaticResource NormalTextStyle}" HorizontalAlignment="Center" Margin="0,8"/>
-                        <Button Style="{StaticResource ImageButtonStyle}" HorizontalAlignment="Center">
-                            <Grid Width="120" Height="58">
-                                <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
-                                <TextBlock Text="Buy 80" Style="{StaticResource ButtonTextStyle}"/>
-                            </Grid>
-                        </Button>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Image Source="ms-appx:///Assets/Backgrounds/Candy.png" Height="60" Stretch="UniformToFill"/>
-                        <TextBlock Text="Candy" Style="{StaticResource NormalTextStyle}" HorizontalAlignment="Center" Margin="0,8"/>
-                        <Button Style="{StaticResource ImageButtonStyle}" HorizontalAlignment="Center">
-                            <Grid Width="120" Height="58">
-                                <Image Source="ms-appx:///Assets/Buttons/ButtonGreen.png"/>
-                                <TextBlock Text="Buy 150" Style="{StaticResource ButtonTextStyle}"/>
-                            </Grid>
-                        </Button>
-                    </StackPanel>
-                </Border>
-
-            </StackPanel>
+            <!-- Message: not enough coins, or not logged in -->
+            <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorTextStyle}"/>
         </StackPanel>
     </Grid>
 </Page>

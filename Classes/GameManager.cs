@@ -1,3 +1,4 @@
+using DBProject;
 using DBProject.Models;
 using GameEngine.GameServices;
 using System;
@@ -25,6 +26,12 @@ namespace BrainFreeze.Classes
             ((GameBoard)scene).GameManager = this; //הלוח צריך להכיר את מנהל המשחק
             TimeLeft = 120;                        //2 דקות לכל שלב
             Lives = 3;                             //3 חיים בכל שלב
+
+            GameBoard board = (GameBoard)scene;
+            if (board.BoardBackground != null && board.BoardBackground.ProductId == Products.Candy)
+                TimeLeft = 60;                     //ברקע Candy דקה אחת לשלב
+            if (board.Character != null && board.Character.ProductId == Products.Strawberry)
+                Lives = 4;                         //תות: כדור שני, חיים נוסף
 
             clock = new DispatcherTimer();
             clock.Interval = TimeSpan.FromSeconds(1);

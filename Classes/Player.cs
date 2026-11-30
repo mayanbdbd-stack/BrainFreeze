@@ -1,3 +1,5 @@
+using DBProject;
+using DBProject.Models;
 using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using System;
@@ -23,15 +25,20 @@ namespace BrainFreeze.Classes
         BitmapImage leftPicture;
         BitmapImage rightPicture;
 
+        Product character;    //הדמות שנבחרה בחנות (טעם או תמונה של חבר)
+        double speed = 0.8;   //מהירות ההליכה (שוקולד הולך מהר יותר)
         GameBoard board;      //הלוח שהשחקן נמצא בו
         string heldKey = "";  //הכיוון של המקש שלחוץ עכשיו ("" = אין מקש לחוץ)
         int holdTicks;        //כמה טיקים של המנוע המקש כבר לחוץ
         bool spaceDown;       //האם הרווח לחוץ עכשיו (כדי שלחיצה ארוכה לא תבנה ותשבור שוב ושוב)
 
-        public Player(Scene scene, string flavor, int row, int col)
-            : base(scene, "Game/" + flavor + "Down.png", col * GameBoard.Size, row * GameBoard.Size)
+        public Player(Scene scene, Product character, int row, int col)
+            : base(scene, character.Picture, col * GameBoard.Size, row * GameBoard.Size)
         {
-            Flavor = flavor;
+            this.character = character;
+            Flavor = character.ProductName;
+            if (character.ProductId == Products.Chocolate)
+                speed = 1.0; //שוקולד הולך מהר יותר (מתחת ל-1.33, אחרת המנוע מפספס את המשבצת)
             board = (GameBoard)scene;
             Image.Width = GameBoard.Size;
             Image.Height = GameBoard.Size;
@@ -59,9 +66,11 @@ namespace BrainFreeze.Classes
             Stop(); //אם השחקן היה באמצע הליכה, הוא עוצר
         }
 
-        //טוענת את התמונה של הטעם בכיוון מסוים, למשל VanillaUp.png
+        //טוענת את התמונה של הדמות בכיוון מסוים, למשל VanillaUp.png. תמונה של חבר זהה בכל הכיוונים
         private BitmapImage LoadPicture(string direction)
         {
+            if (character.Kind == "Skin")
+                return new BitmapImage(new Uri("ms-appx:///Assets/" + character.Picture));
             return new BitmapImage(new Uri("ms-appx:///Assets/Game/" + Flavor + direction + ".png"));
         }
 
@@ -180,7 +189,7 @@ namespace BrainFreeze.Classes
             int row = GameBoard.NextRow(board.RowOf(this), Direction);
             int col = GameBoard.NextCol(board.ColOf(this), Direction);
             if (board.IsFree(row, col))
-                MoveTo(col * GameBoard.Size, row * GameBoard.Size, 0.8); //המנוע יזיז את השחקן עד המשבצת. 0.8 = המהירות (המנוע מכפיל אותה ב-Constants.SpeedUnit)
+                MoveTo(col * GameBoard.Size, row * GameBoard.Size, speed); //המנוע יזיז את השחקן עד המשבצת. speed = המהירות (המנוע מכפיל אותה ב-Constants.SpeedUnit)
         }
 
         //המנוע קורא לפעולה הזו כשהשחקן נוגע בעצם אחר

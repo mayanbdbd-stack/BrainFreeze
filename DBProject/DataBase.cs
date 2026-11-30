@@ -35,10 +35,22 @@ namespace DBProject
                     "UserPassword TEXT NOT NULL, " +
                     "UserMail TEXT NOT NULL);" +
 
+                    "CREATE TABLE IF NOT EXISTS Product (" +
+                    "ProductId INTEGER PRIMARY KEY, " +
+                    "ProductName TEXT NOT NULL, " +
+                    "ProductPrice INTEGER NOT NULL);" +
+
                     "CREATE TABLE IF NOT EXISTS GameData (" +
                     "UserId INTEGER PRIMARY KEY REFERENCES User(UserId), " +
                     "MaxLevel INTEGER NOT NULL, " +
-                    "Money INTEGER NOT NULL);" +
+                    "Money INTEGER NOT NULL, " +
+                    "CurrentCharacterId INTEGER NOT NULL REFERENCES Product(ProductId), " +
+                    "CurrentBackgroundId INTEGER NOT NULL REFERENCES Product(ProductId));" +
+
+                    "CREATE TABLE IF NOT EXISTS UserProduct (" +
+                    "UserId INTEGER NOT NULL REFERENCES User(UserId), " +
+                    "ProductId INTEGER NOT NULL REFERENCES Product(ProductId), " +
+                    "PRIMARY KEY (UserId, ProductId));" +
 
                     "CREATE TABLE IF NOT EXISTS UserLevel (" +
                     "UserId INTEGER NOT NULL REFERENCES User(UserId), " +
@@ -52,6 +64,46 @@ namespace DBProject
                     "MapName TEXT NOT NULL, " +
                     "Goal TEXT NOT NULL, " +
                     "MapText TEXT NOT NULL);";
+                command.ExecuteNonQuery();
+
+                //הטבלה Product מתמלאת מרשימת המוצרים (Products.All). מוצר שכבר קיים מתעדכן, למשל אם המחיר השתנה
+                foreach (Product product in Products.All)
+                {
+                    SqliteCommand insert = connection.CreateCommand();
+                    insert.CommandText = "INSERT OR REPLACE INTO Product (ProductId, ProductName, ProductPrice) VALUES (@id, @name, @price)";
+                    insert.Parameters.AddWithValue("@id", product.ProductId);
+                    insert.Parameters.AddWithValue("@name", product.ProductName);
+                    insert.Parameters.AddWithValue("@price", product.ProductPrice);
+                    insert.ExecuteNonQuery();
+                }
+            }
+        }
+
+        //מחזירה את המספרים של המוצרים שהמשתמש קנה (מהטבלה UserProduct)
+        public static List<int> GetOwnedProducts(int userId)
+        {
+            List<int> owned = new List<int>();
+            using (SqliteConnection connection = Open())
+            {
+                SqliteCommand command = connection.CreateCommand();
+                command.CommandText = "SELECT ProductId FROM UserProduct WHERE UserId = @id";
+                command.Parameters.AddWithValue("@id", userId);
+                SqliteDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                    owned.Add(reader.GetInt32(0));
+            }
+            return owned;
+        }
+
+        //שומרת שהמשתמש קנה מוצר (שורה חדשה בטבלה UserProduct)
+        public static void AddUserProduct(int userId, int productId)
+        {
+            using (SqliteConnection connection = Open())
+            {
+                SqliteCommand command = connection.CreateCommand();
+                command.CommandText = "INSERT OR IGNORE INTO UserProduct (UserId, ProductId) VALUES (@userId, @productId)";
+                command.Parameters.AddWithValue("@userId", userId);
+                command.Parameters.AddWithValue("@productId", productId);
                 command.ExecuteNonQuery();
             }
         }
@@ -143,7 +195,7 @@ namespace DBProject
             }
         }
 
-        //מוסיפה משתמש חדש, ונתוני משחק עם ערכי ההתחלה: שלב 1 פתוח ו-0 מטבעות
+        //מוסיפה משתמש חדש, ונתוני משחק עם ערכי ההתחלה: שלב 1 פתוח, 0 מטבעות, הדמות וניל והרקע קרח
         public static void AddUser(string userName, string password, string mail)
         {
             using (SqliteConnection connection = Open())
@@ -152,7 +204,7 @@ namespace DBProject
                 //last_insert_rowid() הוא המספר ש-SQLite נתן עכשיו למשתמש החדש
                 command.CommandText =
                     "INSERT INTO User (UserName, UserPassword, UserMail) VALUES (@name, @password, @mail);" +
-                    "INSERT INTO GameData (UserId, MaxLevel, Money) VALUES (last_insert_rowid(), 1, 0);";
+                    "INSERT INTO GameData (UserId, MaxLevel, Money, CurrentCharacterId, CurrentBackgroundId) VALUES (last_insert_rowid(), 1, 0, 1, 4);";
                 command.Parameters.AddWithValue("@name", userName);
                 command.Parameters.AddWithValue("@password", password);
                 command.Parameters.AddWithValue("@mail", mail);
@@ -168,7 +220,7 @@ namespace DBProject
             {
                 SqliteCommand command = connection.CreateCommand();
                 command.CommandText =
-                    "SELECT User.UserId, UserName, UserPassword, UserMail, MaxLevel, Money " +
+                    "SELECT User.UserId, UserName, UserPassword, UserMail, MaxLevel, Money, CurrentCharacterId, CurrentBackgroundId " +
                     "FROM User JOIN GameData ON User.UserId = GameData.UserId " +
                     "WHERE UserName = @name AND UserPassword = @password";
                 command.Parameters.AddWithValue("@name", userName);
@@ -188,6 +240,8 @@ namespace DBProject
                 user.GameData.UserId = user.UserId;
                 user.GameData.MaxLevel = reader.GetInt32(4);
                 user.GameData.Money = reader.GetInt32(5);
+                user.GameData.CurrentCharacterId = reader.GetInt32(6);
+                user.GameData.CurrentBackgroundId = reader.GetInt32(7);
                 return user;
             }
         }
@@ -225,15 +279,17 @@ namespace DBProject
             }
         }
 
-        //שומרת את נתוני המשחק של השחקן (השלבים הפתוחים והמטבעות)
+        //שומרת את נתוני המשחק של השחקן (השלבים הפתוחים, המטבעות, והדמות והרקע שבחר)
         public static void SaveGameData(GameData gameData)
         {
             using (SqliteConnection connection = Open())
             {
                 SqliteCommand command = connection.CreateCommand();
-                command.CommandText = "UPDATE GameData SET MaxLevel = @maxLevel, Money = @money WHERE UserId = @id";
+                command.CommandText = "UPDATE GameData SET MaxLevel = @maxLevel, Money = @money, CurrentCharacterId = @character, CurrentBackgroundId = @background WHERE UserId = @id";
                 command.Parameters.AddWithValue("@maxLevel", gameData.MaxLevel);
                 command.Parameters.AddWithValue("@money", gameData.Money);
+                command.Parameters.AddWithValue("@character", gameData.CurrentCharacterId);
+                command.Parameters.AddWithValue("@background", gameData.CurrentBackgroundId);
                 command.Parameters.AddWithValue("@id", gameData.UserId);
                 command.ExecuteNonQuery();
             }

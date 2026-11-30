@@ -96,6 +96,12 @@ namespace GameServer
                         SaveMap(player, data);
                     else if (command == "DeleteMap")
                         DeleteMap(player, data);
+                    else if (command == "GetShop")
+                        SendShop(player);
+                    else if (command == "BuyProduct")
+                        BuyProduct(player, data);
+                    else if (command == "SelectProduct")
+                        SelectProduct(player, data);
                 }
                 catch (Exception ex)
                 {
@@ -170,6 +176,63 @@ namespace GameServer
             Console.WriteLine(player.User.UserName + " logged out");
             player.User = null;
             player.Stage = 0;
+        }
+
+        //שולחת לשחקן את מצב החנות שלו: מה הוא קנה, המטבעות, והדמות והרקע שבחר
+        private void SendShop(Player player)
+        {
+            ShopState shop = new ShopState();
+            shop.Owned = DataBase.GetOwnedProducts(player.User.UserId);
+            shop.GameData = player.User.GameData;
+            Send(player, "Shop", JsonSerializer.Serialize(shop));
+        }
+
+        //קנייה בחנות: השרת בודק את המטבעות בעצמו, כדי שאי אפשר יהיה לקנות בלי מספיק מטבעות
+        private void BuyProduct(Player player, string data)
+        {
+            Product product = Products.Find(int.Parse(data));
+            GameData gameData = player.User.GameData;
+
+            if (product == null || product.ProductPrice == 0)
+                Send(player, "BuyFailed", "This item can't be bought.");
+            else if (DataBase.GetOwnedProducts(player.User.UserId).Contains(product.ProductId))
+                Send(player, "BuyFailed", "You already have " + product.ProductName + ".");
+            else if (gameData.Money < product.ProductPrice)
+                Send(player, "BuyFailed", "Not enough coins for " + product.ProductName + ".");
+            else
+            {
+                gameData.Money -= product.ProductPrice;
+                DataBase.AddUserProduct(player.User.UserId, product.ProductId);
+                UseProduct(gameData, product); //מה שקונים מתחילים להשתמש בו מיד
+                DataBase.SaveGameData(gameData);
+                SendShop(player);
+                Console.WriteLine(player.User.UserName + " bought " + product.ProductName);
+            }
+        }
+
+        //בחירה בחנות: אפשר לבחור רק מוצר שהשחקן קנה, או מוצר חינמי
+        private void SelectProduct(Player player, string data)
+        {
+            Product product = Products.Find(int.Parse(data));
+            if (product == null)
+                return;
+            if (product.ProductPrice > 0 && !DataBase.GetOwnedProducts(player.User.UserId).Contains(product.ProductId))
+            {
+                Send(player, "BuyFailed", "Buy " + product.ProductName + " first.");
+                return;
+            }
+            UseProduct(player.User.GameData, product);
+            DataBase.SaveGameData(player.User.GameData);
+            SendShop(player);
+        }
+
+        //רקע מחליף את הרקע שנבחר, וטעם או תמונה של חבר מחליפים את הדמות
+        private void UseProduct(GameData gameData, Product product)
+        {
+            if (product.Kind == "Background")
+                gameData.CurrentBackgroundId = product.ProductId;
+            else
+                gameData.CurrentCharacterId = product.ProductId;
         }
 
         //שמירת מפה מבונה השלבים: השרת בודק אותה שוב, ומפה קיימת רק מי שבנה אותה יכול לשנות
@@ -266,19 +329,27 @@ namespace GameServer
                 return; //ניקוד לא אפשרי
             player.Stage = 0; //תוצאה אחת לכל התחלה של שלב
 
+            //הרקע שהשחקן בחר משנה את החוקים, והשרת יודע אותו ממסד הנתונים (לא מההודעה)
+            GameData gameData = player.User.GameData;
+            int stageSeconds = StageSeconds;
+            if (gameData.CurrentBackgroundId == Products.Candy)
+                stageSeconds = 60; //ברקע Candy שלב נמשך דקה אחת
+
             //השרת מודד את הזמן בעצמו: מההודעה StageStarted עד עכשיו
             int seconds = (int)Math.Round((DateTime.UtcNow - player.StageStart).TotalSeconds);
             if (seconds < 1)
                 seconds = 1;
-            if (seconds > StageSeconds)
-                seconds = StageSeconds; //שלב נגמר תמיד אחרי 2 דקות לכל היותר (עיכוב ברשת לא נחשב)
+            if (seconds > stageSeconds)
+                seconds = stageSeconds; //שלב לא נמשך יותר מהזמן שלו (עיכוב ברשת לא נחשב)
 
             bool won = result.Won;
-            if (won && result.StageNumber == SurviveStage && seconds < StageSeconds - 5)
+            if (won && result.StageNumber == SurviveStage && seconds < stageSeconds - 5)
                 won = false; //ניצחון בשלב Survive אפשרי רק כשהזמן נגמר
 
-            GameData gameData = player.User.GameData;
-            gameData.Money += result.Score / 10; //מטבע על כל 10 נקודות, גם אחרי הפסד
+            int coins = result.Score / 10; //מטבע על כל 10 נקודות, גם אחרי הפסד
+            if (gameData.CurrentBackgroundId == Products.Night)
+                coins = coins * 2;         //ברקע Night המטבעות כפולים
+            gameData.Money += coins;
             if (won)
             {
                 DataBase.SaveBestTime(player.User.UserId, result.StageNumber, seconds);

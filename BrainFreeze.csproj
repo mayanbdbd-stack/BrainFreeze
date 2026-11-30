@@ -121,6 +121,7 @@
     </Compile>
     <Compile Include="Classes\Bandit.cs" />
     <Compile Include="Classes\Cone.cs" />
+    <Compile Include="Classes\Darkness.cs" />
     <Compile Include="Classes\Exit.cs" />
     <Compile Include="Classes\Fruit.cs" />
     <Compile Include="Classes\GameBoard.cs" />

@@ -1,9 +1,14 @@
 using BrainFreeze.Classes;
 using DBProject.Models;
+using DBProject;
 using GameEngine.GameServices;
+using System;
+using Windows.Foundation;
 using System.Text.Json;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Media;
+using Windows.UI.Xaml.Media.Imaging;
 using Windows.UI.Xaml.Navigation;
 
 namespace BrainFreeze.Pages
@@ -55,6 +60,15 @@ namespace BrainFreeze.Pages
             Manager.GameEvent.OnKeyDown = null;
             Manager.GameEvent.OnKeyUp = null;
 
+            //הדמות והרקע שנבחרו בחנות (אם אין כאלה - ברירת המחדל)
+            Board.Character = Products.Find(GameManager.User.GameData.CurrentCharacterId);
+            if (Board.Character == null)
+                Board.Character = Products.Find(Products.Vanilla);
+            Board.BoardBackground = Products.Find(GameManager.User.GameData.CurrentBackgroundId);
+            if (Board.BoardBackground == null)
+                Board.BoardBackground = Products.Find(Products.Ice);
+            ShowBackground();
+
             manager = new GameManager(Board);
             if (customMap != null)
             {
@@ -93,6 +107,19 @@ namespace BrainFreeze.Pages
             manager.Start();
             if (customMap == null) //מפה של שחקן לא נכנסת לטבלת השיאים
                 GameManager.Client.Send("StageStarted", (stage + 1).ToString()); //השרת מתחיל למדוד את הזמן (בשרת השלבים מ-1 עד 12)
+        }
+
+        //מציגה את התמונה של הרקע שנבחר. ברקע Night החושך גדול מהלוח, אז חותכים אותו בגבולות הלוח
+        private void ShowBackground()
+        {
+            ImageBrush brush = new ImageBrush();
+            brush.ImageSource = new BitmapImage(new Uri("ms-appx:///Assets/" + Board.BoardBackground.Picture));
+            Board.Background = brush;
+
+            if (Board.BoardBackground.ProductId == Products.Night)
+                Board.Clip = new RectangleGeometry { Rect = new Rect(0, 0, 720, 480) };
+            else
+                Board.Clip = null;
         }
 
         //מציגה את הניקוד (המנוע מפעיל אותה דרך האירוע OnScoreRefresh)

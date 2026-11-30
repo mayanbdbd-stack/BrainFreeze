@@ -1,3 +1,5 @@
+using DBProject;
+using DBProject.Models;
 using GameEngine.GameObjects;
 using GameEngine.GameServices;
 using System;
@@ -17,9 +19,12 @@ namespace BrainFreeze.Classes
         public GameManager GameManager { get; set; } //מנהל המשחק של השלב
         public Player Player { get; set; }           //השחקן
         public string Goal { get; set; }             //המטרה של השלב, למשל "Collect" או "Escape" (ראו Stages.Goals)
+        public Product Character { get; set; }       //הדמות שנבחרה בחנות (הדף קובע אותה לפני טעינת המפה)
+        public Product BoardBackground { get; set; }      //הרקע שנבחר בחנות
         public bool RunawayGrapes { get; set; }      //האם הענבים של הגל השני בורחים מהשחקן (מעולם 2 והלאה)
         public bool WaveTwoStarted { get; private set; } //האם הגל השני כבר התחיל (החקיין מתחפש אז לענבים)
 
+        Darkness darkness;                       //החושך של רקע Night (null ברקעים אחרים)
         Exit exit;                               //היציאה של השלב (null אם אין)
         Cone cone;                               //הגביע שצריך להגן עליו (null אם אין)
         int fruitsLeft;                          //כמה פירות נשארו לאסוף בגל הנוכחי
@@ -98,10 +103,18 @@ namespace BrainFreeze.Classes
                     if (letter == 'Y')
                         AddObject(new Yeti(this, row, col));
                     if (letter == 'P')
-                        Player = new Player(this, "Vanilla", row, col); //בהמשך: הטעם שנבחר בחנות
+                        Player = new Player(this, Character, row, col);
                 }
             }
             AddObject(Player);
+
+            //ברקע Night מוסיפים חושך מעל הכול
+            if (BoardBackground != null && BoardBackground.ProductId == Products.Night)
+            {
+                darkness = new Darkness(this);
+                AddObject(darkness);
+                darkness.Follow(Player);
+            }
         }
 
         //מוחקת את כל העצמים מהלוח ומאפסת אותו לפני שטוענים שלב.
@@ -113,6 +126,7 @@ namespace BrainFreeze.Classes
                 RemoveObject(gameObject);
             }
             Player = null;
+            darkness = null;
             exit = null;
             cone = null;
             fruitsLeft = 0;
@@ -461,7 +475,7 @@ namespace BrainFreeze.Classes
         public void CollectFruit(Fruit fruit)
         {
             RemoveObject(fruit);
-            GameManager.AddScore(10);
+            GameManager.AddScore(FruitPoints());
             fruitsLeft--;
 
             if (fruitsLeft == 0)
@@ -487,11 +501,23 @@ namespace BrainFreeze.Classes
             }
         }
 
+        //כמה נקודות פרי שווה: ברקע Candy 20, ובשאר הרקעים 10
+        private int FruitPoints()
+        {
+            if (BoardBackground != null && BoardBackground.ProductId == Products.Candy)
+                return 20;
+            return 10;
+        }
+
         //המנוע קורא לפעולה הזו בכל טיק, אחרי שכל העצמים זזו ואחרי בדיקת ההתנגשויות
         private void Update()
         {
             if (Manager.GameState != GameState.Started)
                 return; //המשחק לא רץ
+
+            //החושך עוקב אחרי השחקן (בלי להוסיף או למחוק עצמים)
+            if (darkness != null && Player != null)
+                darkness.Follow(Player);
 
             //מוחקים את הקוביות ששובר הקרח שבר
             foreach (IceBlock ice in chopped)
