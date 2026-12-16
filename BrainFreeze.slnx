@@ -21,6 +21,7 @@
   </Project>
   <Folder Name="/Solution Items/">
     <File Path="flowgame.md" />
+    <File Path="DatabaseDiagram.drawio" />
   </Folder>
   <Project Path="GameServer/GameServer.csproj" Id="7b402f11-36ab-4a51-a943-bce080c32171" />
 </Solution>

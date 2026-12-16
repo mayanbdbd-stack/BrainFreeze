@@ -7,9 +7,9 @@ using System.IO;
 namespace DBProject
 {
     //כל הפעולות על מסד הנתונים של המשחק (SQLite). רק השרת משתמש במחלקה הזאת.
-    //מסד הנתונים הוא הקובץ BrainFreeze.db בתיקייה של השרת, ויש בו 4 טבלאות:
+    //מסד הנתונים הוא הקובץ BrainFreeze.db בתיקייה של השרת, ויש בו 6 טבלאות:
     //User - המשתמשים, GameData - נתוני המשחק של כל משתמש, UserLevel - הזמן הכי טוב של כל משתמש בכל שלב שניצח,
-    //Maps - המפות שהמשתמשים בנו בבונה השלבים
+    //Maps - המפות שהמשתמשים בנו בבונה השלבים, Product - המוצרים בחנות, UserProduct - מה כל משתמש קנה
     public static class DataBase
     {
         static string path = Path.Combine(AppContext.BaseDirectory, "BrainFreeze.db"); //הקובץ נמצא ליד קובץ ההרצה של השרת
