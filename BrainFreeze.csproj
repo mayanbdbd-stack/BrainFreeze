@@ -218,6 +218,17 @@
     <Content Include="Assets\Buttons\SoundOn.png" />
     <Content Include="Assets\Buttons\SoundOnCracked.png" />
     <Content Include="Assets\Game\Banana.png" />
+    <Content Include="Assets\Music\Music.mp3" />
+    <Content Include="Assets\Sounds\Coin.wav" />
+    <Content Include="Assets\Sounds\Freeze.wav" />
+    <Content Include="Assets\Sounds\Fruit.wav" />
+    <Content Include="Assets\Sounds\IceBreak.wav" />
+    <Content Include="Assets\Sounds\IceBuild.wav" />
+    <Content Include="Assets\Sounds\LifeLost.wav" />
+    <Content Include="Assets\Sounds\Lose.wav" />
+    <Content Include="Assets\Sounds\Snowflake.wav" />
+    <Content Include="Assets\Sounds\Splash.wav" />
+    <Content Include="Assets\Sounds\Win.wav" />
     <Content Include="Assets\Game\Bandit.png" />
     <Content Include="Assets\Game\BanditFrozen.png" />
     <Content Include="Assets\Game\Chaser.png" />

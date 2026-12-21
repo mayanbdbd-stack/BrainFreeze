@@ -19,11 +19,17 @@ namespace BrainFreeze.Pages
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
+            //אורח רואה תזכורת שההתקדמות שלו לא נשמרת
+            if (GameManager.User == null)
+                GuestText.Visibility = Visibility.Visible;
+            else
+                GuestText.Visibility = Visibility.Collapsed;
+
             //שלב פתוח אם השחקן כבר הגיע אליו (MaxLevel = כמה שלבים פתוחים לו), או כשכל השלבים פתוחים לבדיקות
             foreach (Button button in StageGrid.Children)
             {
                 int stage = int.Parse(button.Tag.ToString()); //מספר השלב ברשימה Stages.Maps
-                if (AllStagesOpen || stage < GameManager.User.GameData.MaxLevel)
+                if (AllStagesOpen || stage < GameManager.CurrentData.MaxLevel)
                 {
                     button.IsEnabled = true;
                     button.Opacity = 1;

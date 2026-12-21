@@ -1,5 +1,6 @@
 using BrainFreeze.Classes;
 using System;
+using System.Threading.Tasks;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
@@ -8,7 +9,8 @@ namespace BrainFreeze.Pages
 {
     public sealed partial class MenuPage : Page
     {
-        bool connectionLost; //true אם חזרנו לתפריט כי החיבור לשרת נקטע
+        static bool playOffline; //true אם השחקן בחר "Play as guest" בחלון החיבור, ואז החלון לא נפתח שוב לבד
+        bool connectionLost;     //true אם חזרנו לתפריט כי החיבור לשרת נקטע
 
         public MenuPage()
         {
@@ -18,35 +20,85 @@ namespace BrainFreeze.Pages
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
-            connectionLost = e.Parameter as string == "lost";
+            //בחזרה אחורה (Back) לתפריט הפרמטר הישן נשאר, לכן בודקים שזה מעבר חדש
+            connectionLost = e.Parameter as string == "lost" && e.NavigationMode == NavigationMode.New;
             ShowUser();
         }
 
         //כשהתפריט מופיע ואין חיבור לשרת, נפתח חלון החיבור לשרת
         private async void MenuPage_Loaded(object sender, RoutedEventArgs e)
         {
-            if (GameManager.Client != null && GameManager.Client.Connected)
-                return; //כבר מחוברים
-            if (ConnectDialog.IsOpen)
-                return; //החלון כבר פתוח
+            if (playOffline && !connectionLost)
+                return; //השחקן כבר בחר לשחק בלי שרת
 
-            ConnectDialog.IsOpen = true;
-            await new ConnectDialog(connectionLost).ShowAsync();
-            ConnectDialog.IsOpen = false;
-            ShowUser();
+            await Connect();
         }
 
-        //מציגה בפינה מי מחובר, כדי שהשחקן יראה שההתחברות הצליחה
+        //מתחברת לשרת אם עוד אין חיבור, ומחזירה אם יש עכשיו חיבור
+        private async Task<bool> Connect()
+        {
+            if (GameManager.Client != null && GameManager.Client.Connected)
+                return true;  //כבר מחוברים
+            if (ConnectDialog.IsOpen)
+                return false; //החלון כבר פתוח
+
+            ConnectDialog.IsOpen = true;
+            ContentDialogResult result = await new ConnectDialog(connectionLost).ShowAsync();
+            ConnectDialog.IsOpen = false;
+
+            bool connected = result == ContentDialogResult.Primary; //Primary = הכפתור Connect, והחיבור הצליח
+            if (!connected)
+            {
+                playOffline = true;
+                GameManager.User = null; //בלי שרת משחקים רק כאורח
+            }
+            ShowUser();
+            return connected;
+        }
+
+        //פותחת דף שצריך את השרת (התחברות, הרשמה, טבלת השיאים): קודם מתחברים, ואז עוברים לדף
+        private async void OpenOnlinePage(Type page)
+        {
+            if (await Connect())
+                Frame.Navigate(page);
+        }
+
+        //חלון קטן שמבקש מאורח להתחבר, כשהוא לוחץ על החנות או על המפות
+        private async void ShowLoginPopup()
+        {
+            ContentDialog popup = new ContentDialog();
+            popup.Title = "Please log in";
+            popup.Content = "The shop and the community maps are only for logged in players.";
+            popup.PrimaryButtonText = "Log in";
+            popup.SecondaryButtonText = "Register";
+            popup.CloseButtonText = "Not now";
+
+            ContentDialogResult result = await popup.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+                OpenOnlinePage(typeof(Login));
+            if (result == ContentDialogResult.Secondary)
+                OpenOnlinePage(typeof(Register));
+        }
+
+        //מציגה בפינה מי מחובר, כדי שהשחקן יראה שההתחברות הצליחה.
+        //כשמישהו מחובר, הכפתורים של ההתחברות וההרשמה נעלמים, וחוזרים אחרי התנתקות.
+        //אצל אורח החנות והמפות חיוורות, כי הן נעולות עד שמתחברים
         private void ShowUser()
         {
             if (GameManager.User != null)
             {
                 WelcomeText.Text = "Welcome, " + GameManager.User.UserName + "!";
                 WelcomePanel.Visibility = Visibility.Visible;
+                AccountBar.Visibility = Visibility.Collapsed;
+                ShopButton.Opacity = 1;
+                MapsButton.Opacity = 1;
             }
             else
             {
                 WelcomePanel.Visibility = Visibility.Collapsed;
+                AccountBar.Visibility = Visibility.Visible;
+                ShopButton.Opacity = 0.4;
+                MapsButton.Opacity = 0.4;
             }
         }
 
@@ -60,36 +112,36 @@ namespace BrainFreeze.Pages
 
         private void PlayButton_Click(object sender, RoutedEventArgs e)
         {
-            if (GameManager.User == null)
-                Frame.Navigate(typeof(Login));       //במשחק ברשת צריך להתחבר לפני שמשחקים
-            else
-                Frame.Navigate(typeof(StageSelect)); //מעבר לחדר ולבחירת השלב
+            Frame.Navigate(typeof(StageSelect)); //מעבר לבחירת השלב. מי שלא התחבר משחק כאורח
         }
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(Login)); //מעבר לדף ההתחברות
+            OpenOnlinePage(typeof(Login)); //מעבר לדף ההתחברות
         }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(Register)); //מעבר לדף ההרשמה
+            OpenOnlinePage(typeof(Register)); //מעבר לדף ההרשמה
         }
 
         private void ShopButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(ItemShop)); //מעבר לחנות
+            if (GameManager.User == null)
+                ShowLoginPopup();                 //החנות נעולה לאורח
+            else
+                Frame.Navigate(typeof(ItemShop)); //מעבר לחנות
         }
 
         private void LeaderboardButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(Leaderboard)); //מעבר לטבלת השיאים
+            OpenOnlinePage(typeof(Leaderboard)); //מעבר לטבלת השיאים
         }
 
         private void MapsButton_Click(object sender, RoutedEventArgs e)
         {
             if (GameManager.User == null)
-                Frame.Navigate(typeof(Login));    //צריך להתחבר לפני שנכנסים למפות
+                ShowLoginPopup();                 //המפות נעולות לאורח
             else
                 Frame.Navigate(typeof(MapsPage)); //מעבר לרשימת המפות
         }

@@ -29,7 +29,15 @@
                        Style="{StaticResource TitleTextStyle}"
                        Margin="0,0,0,24"/>
 
-            <Border Style="{StaticResource PanelStyle}">
+            <!-- Shown only to a guest (nobody is logged in) -->
+            <TextBlock x:Name="GuestText"
+                       Text="Playing as a guest. Log in to save your progress and earn coins."
+                       Style="{StaticResource NormalTextStyle}"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,16"
+                       Visibility="Collapsed"/>
+
+            <Border Style="{StaticResource PanelStyle}" HorizontalAlignment="Center">
 
                 <!-- The 12 stages: a row for each world, 3 stages in a row.
                      Tag = the stage's place in Stages.Maps (0 to 11). Locked stages are faded and can't be clicked.

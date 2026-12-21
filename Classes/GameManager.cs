@@ -13,8 +13,23 @@ namespace BrainFreeze.Classes
     {
         DispatcherTimer clock;            //שעון השלב: מתקתק פעם בשנייה
 
-        public static User User { get; set; }     //השחקן שמחובר עכשיו (null אם אף אחד לא התחבר)
+        public static User User { get; set; }     //השחקן שמחובר עכשיו (null אם אף אחד לא התחבר - ואז משחקים כאורח)
         public static Client Client { get; set; } //החיבור לשרת (נוצר בחלון ההתחברות לשרת)
+
+        //הנתונים של אורח (מי שמשחק בלי להתחבר): וניל, רקע רגיל, ומתחיל מהשלב הראשון.
+        //הם לא נשלחים לשרת ולא נשמרים, ונמחקים כשסוגרים את המשחק
+        static GameData guestData = new GameData { MaxLevel = 1, CurrentCharacterId = Products.Vanilla, CurrentBackgroundId = Products.Ice };
+
+        //הנתונים שמשחקים איתם עכשיו: של השחקן המחובר, או של האורח
+        public static GameData CurrentData
+        {
+            get
+            {
+                if (User != null)
+                    return User.GameData;
+                return guestData;
+            }
+        }
 
         public int TimeLeft { get; set; } //כמה שניות נשארו לשלב
         public int Score { get; set; }    //הניקוד בשלב
@@ -75,7 +90,10 @@ namespace BrainFreeze.Classes
             if (Lives == 0)
                 EndGame(false);
             else
+            {
+                SoundPlayer.Play("LifeLost.wav");
                 Scene.Init(); //המנוע מחזיר כל עצם למקום ההתחלתי שלו (פירות שנאספו כבר לא על הלוח, אז הם נשארים אצל השחקן)
+            }
         }
 
         //סוף השלב. won = true אם השחקן ניצח
@@ -85,6 +103,10 @@ namespace BrainFreeze.Classes
                 return; //השלב כבר נגמר
 
             Won = won;
+            if (won)
+                SoundPlayer.Play("Win.wav");
+            else
+                SoundPlayer.Play("Lose.wav");
             if (won)
             {
                 AddScore(TimeLeft); //בונוס: נקודה על כל שנייה שנשארה

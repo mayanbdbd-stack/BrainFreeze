@@ -1,6 +1,7 @@
 using BrainFreeze.Classes;
 using DBProject;
 using DBProject.Models;
+using GameEngine.GameServices;
 using System;
 using System.Text.Json;
 using Windows.UI.Xaml;
@@ -13,6 +14,8 @@ namespace BrainFreeze.Pages
 {
     public sealed partial class ItemShop : Page
     {
+        bool buying; //true בזמן שמחכים לתשובה של השרת על קנייה (כדי להשמיע צליל רק כשהקנייה הצליחה)
+
         public ItemShop()
         {
             this.InitializeComponent();
@@ -45,10 +48,16 @@ namespace BrainFreeze.Pages
                 ShopState shop = JsonSerializer.Deserialize<ShopState>(data);
                 GameManager.User.GameData = shop.GameData; //המשחק ישתמש בבחירה ובמטבעות החדשים
                 ErrorText.Text = "";
+                if (buying)
+                    SoundPlayer.Play("Coin.wav"); //הקנייה הצליחה
+                buying = false;
                 ShowShop(shop);
             }
             if (command == "BuyFailed")
+            {
                 ErrorText.Text = data;
+                buying = false;
+            }
         }
 
         //בונה מחדש את שתי השורות: כרטיס לכל מוצר ברשימה
@@ -158,6 +167,7 @@ namespace BrainFreeze.Pages
         private void BuyButton_Click(object sender, RoutedEventArgs e)
         {
             int productId = (int)((Button)sender).Tag;
+            buying = true;
             GameManager.Client.Send("BuyProduct", productId.ToString()); //השרת יחזיר Shop או BuyFailed
         }
 

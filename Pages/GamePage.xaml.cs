@@ -37,7 +37,8 @@ namespace BrainFreeze.Pages
             Manager.GameEvent.OnRemoveLife += ShowLives;
             Manager.GameEvent.OnGameOver += ShowEndPanel;
 
-            GameManager.Client.MessageArrived += MessageArrived; //הדף מקשיב לתשובות של השרת
+            if (GameManager.User != null) //אורח לא שולח לשרת כלום ולא מקבל ממנו תשובות
+                GameManager.Client.MessageArrived += MessageArrived; //הדף מקשיב לתשובות של השרת
 
             StartStage();
         }
@@ -48,7 +49,8 @@ namespace BrainFreeze.Pages
             //קודם מבטלים, כדי שיציאה באמצע שלב לא תפעיל את ShowEndPanel ולא תשלח תוצאה של שלב שלא נגמר
             Manager.GameEvent.ResetAllActions();
             manager.GameOver();
-            GameManager.Client.MessageArrived -= MessageArrived;
+            if (GameManager.User != null)
+                GameManager.Client.MessageArrived -= MessageArrived;
         }
 
         //מתחילה את השלב הנוכחי מההתחלה
@@ -61,10 +63,10 @@ namespace BrainFreeze.Pages
             Manager.GameEvent.OnKeyUp = null;
 
             //הדמות והרקע שנבחרו בחנות (אם אין כאלה - ברירת המחדל)
-            Board.Character = Products.Find(GameManager.User.GameData.CurrentCharacterId);
+            Board.Character = Products.Find(GameManager.CurrentData.CurrentCharacterId);
             if (Board.Character == null)
                 Board.Character = Products.Find(Products.Vanilla);
-            Board.BoardBackground = Products.Find(GameManager.User.GameData.CurrentBackgroundId);
+            Board.BoardBackground = Products.Find(GameManager.CurrentData.CurrentBackgroundId);
             if (Board.BoardBackground == null)
                 Board.BoardBackground = Products.Find(Products.Ice);
             ShowBackground();
@@ -105,7 +107,7 @@ namespace BrainFreeze.Pages
             EndPanel.Visibility = Visibility.Collapsed;
 
             manager.Start();
-            if (customMap == null) //מפה של שחקן לא נכנסת לטבלת השיאים
+            if (customMap == null && GameManager.User != null) //מפה של שחקן ומשחק של אורח לא נכנסים לטבלת השיאים
                 GameManager.Client.Send("StageStarted", (stage + 1).ToString()); //השרת מתחיל למדוד את הזמן (בשרת השלבים מ-1 עד 12)
         }
 
@@ -144,7 +146,12 @@ namespace BrainFreeze.Pages
         private void ShowEndPanel()
         {
             if (customMap == null) //מפה של שחקן לא שולחת תוצאה לשרת
-                SendResult();
+            {
+                if (GameManager.User != null)
+                    SendResult();
+                else if (manager.Won && GameManager.CurrentData.MaxLevel < stage + 2)
+                    GameManager.CurrentData.MaxLevel = stage + 2; //אורח ניצח: השלב הבא נפתח לו (רק עד שסוגרים את המשחק)
+            }
 
             bool lastStage = stage == Stages.Maps.Length - 1;
 

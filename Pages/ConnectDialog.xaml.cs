@@ -84,6 +84,9 @@ namespace BrainFreeze.Pages
         private void ServerLost()
         {
             Frame frame = (Frame)Window.Current.Content;
+            if (GameManager.User == null && frame.Content is GamePage)
+                return; //אורח באמצע שלב לא צריך את השרת, אז הוא ממשיך לשחק
+
             frame.Navigate(typeof(MenuPage), "lost");
         }
     }

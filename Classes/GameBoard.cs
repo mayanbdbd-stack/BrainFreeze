@@ -311,6 +311,7 @@ namespace BrainFreeze.Classes
                 if (gameObject is Monster && IsOnSquare(gameObject, row, col))
                     ((Monster)gameObject).HitByIceLine();
             }
+            SoundPlayer.Play("Freeze.wav");
             CheckDeepFreeze();
         }
 
@@ -318,6 +319,7 @@ namespace BrainFreeze.Classes
         public void UseSnowflake(Snowflake snowflake)
         {
             RemoveObject(snowflake);
+            SoundPlayer.Play("Snowflake.wav");
             foreach (GameObject gameObject in _gameObjectsSnapshot)
             {
                 if (gameObject is Monster)
@@ -447,21 +449,39 @@ namespace BrainFreeze.Classes
                 iceAction = "Bridge";
             else
                 iceAction = "Build";
+
+            //צליל: שבירת קרח או בניית קרח (גם כשהיטי לוחץ רווח)
+            if (iceAction == "Break" || iceAction == "BreakBridge")
+                SoundPlayer.Play("IceBreak.wav");
+            else
+                SoundPlayer.Play("IceBuild.wav");
         }
 
         //גשר נשבר: מפלצת שעמדה עליו (אפילו רק בחלק ממנו, באמצע הליכה) נופלת למים ונעלמת (50 נקודות),
-        //וענב שברח אליו חוזר למקום שלו
+        //וענב שברח אליו חוזר למקום שלו. היטי גדול מדי ולא טובע (אחרת היה אפשר לנצח אותו בלחיצה אחת)
         private void Sink(int row, int col)
         {
             foreach (GameObject gameObject in _gameObjectsSnapshot)
             {
-                if (gameObject is Monster && IsOnSquare(gameObject, row, col))
+                if (gameObject is Monster && !(gameObject is Yeti) && IsOnSquare(gameObject, row, col))
                 {
-                    RemoveObject(gameObject);
+                    ((Monster)gameObject).Drown(); //המפלצת נעלמת (שודד מחזיר קודם את הפירות שגנב)
+                    SoundPlayer.Play("Splash.wav");
                     GameManager.AddScore(50);
                 }
                 if (gameObject is Fruit && IsOnSquare(gameObject, row, col))
                     gameObject.Init(); //המנוע מחזיר את הפרי למקום ההתחלתי שלו
+            }
+
+            //בשלב "Survive": אם כל המפלצות טבעו, אין ממי לשרוד - ניצחון בלי לחכות שהזמן ייגמר
+            if (Goal == "Survive")
+            {
+                foreach (GameObject gameObject in _gameObjectsSnapshot)
+                {
+                    if (gameObject is Monster)
+                        return; //עוד יש מפלצות על הלוח
+                }
+                GameManager.EndGame(true);
             }
         }
 
@@ -475,6 +495,7 @@ namespace BrainFreeze.Classes
         public void CollectFruit(Fruit fruit)
         {
             RemoveObject(fruit);
+            SoundPlayer.Play("Fruit.wav");
             GameManager.AddScore(FruitPoints());
             fruitsLeft--;
 

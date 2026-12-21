@@ -46,6 +46,19 @@ namespace BrainFreeze.Classes
         public override void Freeze()
         {
             base.Freeze();
+            DropLoot();
+        }
+
+        //השודד טובע: קודם הפירות שבשק חוזרים, כדי שעדיין אפשר יהיה לסיים את השלב
+        public override void Drown()
+        {
+            DropLoot();
+            base.Drown();
+        }
+
+        //כל הפירות שבשק חוזרים למקום שבו הם היו בהתחלה
+        private void DropLoot()
+        {
             foreach (Fruit fruit in sack)
             {
                 fruit.Init();           //המנוע מחזיר את הפרי למקום ההתחלתי שלו

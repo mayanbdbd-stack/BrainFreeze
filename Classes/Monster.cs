@@ -52,8 +52,8 @@ namespace BrainFreeze.Classes
                 return; //כבר קפואה - אי אפשר להאריך את הזמן
 
             frozenTicks = 90;           //בערך 3 שניות
-            if (Type == "IceBreaker")
-                frozenTicks = 30;       //שובר הקרח משתחרר מהר יותר (בערך שנייה)
+            if (Type == "IceBreaker" || Type == "Yeti")
+                frozenTicks = 30;       //שובר הקרח והיטי משתחררים מהר יותר (בערך שנייה)
 
             //עוצרת, ונכנסת בדיוק למשבצת הקרובה (אם הייתה באמצע הליכה)
             Stop();
@@ -73,6 +73,12 @@ namespace BrainFreeze.Classes
                 chopping.Image.Opacity = 0.75; //שובר הקרח מפסיק לשבור, והקובייה חוזרת להיראות רגילה
                 chopping = null;
             }
+        }
+
+        //המפלצת נופלת למים (שברו גשר מתחתיה) ונעלמת מהלוח. virtual: השודד מחזיר קודם את הפירות שגנב
+        public virtual void Drown()
+        {
+            board.RemoveObject(this);
         }
 
         //קו קרח נעצר במפלצת (מלכודת קרח) ומקפיא אותה. virtual: היטי סופר את הפגיעות האלה
@@ -196,24 +202,28 @@ namespace BrainFreeze.Classes
             }
             else
             {
-                //המהירות של כל סוג (של השחקן: 0.8, כדי שתמיד אפשר לברוח)
-                double speed = 0.55;       //הרודף
-                if (Type == "Runner")
-                    speed = 0.7;           //הרץ הכי מהיר
-                if (Type == "IceBreaker")
-                    speed = 0.5;           //שובר הקרח הכי איטי, אבל קרח לא עוצר אותו
-                if (Type == "Bandit")
-                    speed = 0.6;           //השודד זריז
-                if (Type == "Yeti")
-                    speed = 0.5;           //היטי כבד ואיטי
-                if (Type == "Penguin")
-                {
-                    speed = 0.45;          //הפינגווין הולך לאט,
-                    if (board.HasPuddle(board.RowOf(this), board.ColOf(this)))
-                        speed = 1.2;       //אבל על שלולית הוא מחליק על הבטן מהר מאוד
-                }
-                MoveTo(col * GameBoard.Size, row * GameBoard.Size, speed); //המנוע יזיז את המפלצת עד המשבצת
+                MoveTo(col * GameBoard.Size, row * GameBoard.Size, StepSpeed()); //המנוע יזיז את המפלצת עד המשבצת
             }
+        }
+
+        //המהירות של המפלצת בצעד הבא (של השחקן: 0.8, כדי שתמיד אפשר לברוח).
+        //virtual: מפלצת מסוג אחר יכולה לשנות אותה (למשל היטי, שהולך מהר יותר אחרי כל פגיעה)
+        protected virtual double StepSpeed()
+        {
+            double speed = 0.55;       //הרודף
+            if (Type == "Runner")
+                speed = 0.7;           //הרץ הכי מהיר
+            if (Type == "IceBreaker")
+                speed = 0.5;           //שובר הקרח הכי איטי, אבל קרח לא עוצר אותו
+            if (Type == "Bandit")
+                speed = 0.6;           //השודד זריז
+            if (Type == "Penguin")
+            {
+                speed = 0.45;          //הפינגווין הולך לאט,
+                if (board.HasPuddle(board.RowOf(this), board.ColOf(this)))
+                    speed = 1.2;       //אבל על שלולית הוא מחליק על הבטן מהר מאוד
+            }
+            return speed;
         }
     }
 }

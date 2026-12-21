@@ -53,8 +53,9 @@
                 <Image Source="ms-appx:///Assets/Buttons/Play.png"/>
             </Button>
 
-            <!-- Log in and Register: one bar split into two buttons (no space between them) -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+            <!-- Log in and Register: one bar split into two buttons (no space between them).
+                 Hidden while someone is logged in (see ShowUser in the code) -->
+            <StackPanel x:Name="AccountBar" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
 
                 <Button x:Name="LoginButton"
                         Style="{StaticResource FrostButtonStyle}"
@@ -78,7 +79,8 @@
 
             </StackPanel>
 
-            <!-- Shop, Leaderboard, Maps and Settings (small buttons) -->
+            <!-- Shop, Leaderboard, Maps and Settings (small buttons).
+                 For a guest, Shop and Maps are faded and open a "Please log in" popup (see ShowUser in the code) -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
 
                 <Button x:Name="ShopButton"
