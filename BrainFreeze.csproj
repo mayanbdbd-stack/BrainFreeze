@@ -7,8 +7,8 @@
     <ProjectGuid>{1D6420D9-A9E9-48C6-9061-EDAC48624695}</ProjectGuid>
     <OutputType>AppContainerExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>BadIceCream</RootNamespace>
-    <AssemblyName>BadIceCream</AssemblyName>
+    <RootNamespace>BrainFreeze</RootNamespace>
+    <AssemblyName>BrainFreeze</AssemblyName>
     <DefaultLanguage>en-US</DefaultLanguage>
     <TargetPlatformIdentifier>UAP</TargetPlatformIdentifier>
     <TargetPlatformVersion Condition=" '$(TargetPlatformVersion)' == '' ">10.0.26100.0</TargetPlatformVersion>

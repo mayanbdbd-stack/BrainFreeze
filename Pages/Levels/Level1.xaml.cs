@@ -1,7 +1,7 @@
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
-namespace BadIceCream.Pages.Levels
+namespace BrainFreeze.Pages.Levels
 {
     public sealed partial class Level1 : Page
     {
